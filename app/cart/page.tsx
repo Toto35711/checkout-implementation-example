@@ -86,27 +86,35 @@ export default async function CartPage() {
                 </li>
               ))}
             </ul>
-            <div className="mt-5 flex items-center justify-between border-t border-zinc-200 pt-4">
-              <p className="text-xl font-bold text-zinc-900">Order total</p>
-              <p className="text-xl font-bold text-[#0f5132]">{formatIdr(total)}</p>
+            <div className="mt-5 border-t border-zinc-200 pt-4">
+              <div className="flex items-center justify-between">
+                <p className="text-xl font-bold text-zinc-900">Order total</p>
+                <p className="text-xl font-bold text-[#0f5132]">{formatIdr(total)}</p>
+              </div>
+              <form action={checkoutAction} className="mt-5 flex justify-end">
+                <input type="hidden" name="payload" value={JSON.stringify(payload)} />
+                <button
+                  type="submit"
+                  className="rounded-full bg-[#0f5132] px-5 py-3 text-sm font-semibold text-white cursor-pointer hover:bg-[#0c3e27] focus:outline-none focus:ring-2 focus:ring-[#0f5132] focus:ring-offset-2 focus:ring-offset-white"
+                >
+                  Checkout with NICEPAY
+                </button>
+              </form>
             </div>
           </section>
 
           <section className="rounded-[1.75rem] border border-zinc-200 bg-zinc-950 p-6 text-zinc-100 shadow-sm">
-            <p className="text-sm font-semibold tracking-[0.16em] text-[#a7d8d0]">TRANSACTION PAYLOAD PREVIEW</p>
-            <pre className="mt-3 overflow-x-auto rounded-2xl bg-zinc-900 p-4 text-xs leading-6">
+            <details className="group">
+              <summary className="cursor-pointer list-none text-sm font-semibold tracking-[0.16em] text-[#a7d8d0]">
+                <span className="inline-flex items-center gap-2">
+                  TRANSACTION PAYLOAD PREVIEW
+                  <span className="text-xs text-zinc-400 transition group-open:rotate-180">⌄</span>
+                </span>
+              </summary>
+              <pre className="mt-4 overflow-x-auto rounded-2xl bg-zinc-900 p-4 text-xs leading-6">
 {JSON.stringify(payload, null, 2)}
-            </pre>
-
-            <form action={checkoutAction} className="mt-5">
-              <input type="hidden" name="payload" value={JSON.stringify(payload)} />
-              <button
-                type="submit"
-                className="rounded-full bg-[#0f5132] px-5 py-3 text-sm font-semibold text-white"
-              >
-                Checkout with NICEPAY
-              </button>
-            </form>
+              </pre>
+            </details>
           </section>
         </>
       )}

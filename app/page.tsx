@@ -30,9 +30,10 @@ export default function CatalogPage() {
             </form>
             <Link
               href="/cart"
-              className="rounded-full border border-zinc-300 px-5 py-3 text-sm font-semibold text-zinc-800"
+              className="inline-flex items-center gap-2 rounded-full border border-zinc-300 px-5 py-3 text-sm font-semibold text-zinc-800"
             >
-              View cart
+              <span aria-hidden="true">🛒</span>
+              <span>View cart</span>
             </Link>
           </div>
         </div>

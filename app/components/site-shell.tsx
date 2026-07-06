@@ -43,6 +43,7 @@ export async function SiteShell({ children }: Readonly<{ children: ReactNode }>)
               href="/cart"
               className="inline-flex items-center gap-2 rounded-full border border-zinc-200 px-4 py-2 text-sm font-semibold text-zinc-800"
             >
+              <span aria-hidden="true">🛒</span>
               <span>Cart</span>
               <span className="rounded-full bg-[#0f5132] px-2 py-0.5 text-xs text-white">{itemCount}</span>
             </Link>
