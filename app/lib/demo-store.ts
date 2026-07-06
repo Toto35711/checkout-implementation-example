@@ -1,0 +1,216 @@
+import "server-only";
+
+import { createHmac } from "node:crypto";
+
+export const CART_COOKIE_NAME = "furrchase_cart";
+const SIGNING_SECRET = process.env.CART_SIGNING_SECRET ?? "furrchase-demo-secret";
+
+export type Product = {
+  id: string;
+  name: string;
+  price: number;
+  imageSrc: string;
+  imageAlt: string;
+};
+
+export type CartItem = {
+  productId: string;
+  quantity: number;
+};
+
+export type Cart = {
+  items: CartItem[];
+};
+
+export type CheckoutPayload = {
+  merchantId: string;
+  reference: string;
+  currency: "IDR";
+  amount: number;
+  items: Array<{
+    id: string;
+    name: string;
+    qty: number;
+    unitPrice: number;
+    lineTotal: number;
+  }>;
+  customer: {
+    name: string;
+    email: string;
+  };
+  returnUrl: string;
+  webhookUrl: string;
+};
+
+export const PRODUCTS: Product[] = [
+  {
+    id: "nicy-featured-tee",
+    name: "Nicy Limited Tee",
+    price: 199000,
+    imageSrc: "/shirt/nicy-shirt.png",
+    imageAlt: "Limited Nicy T-shirt with the cat mascot print",
+  },
+  {
+    id: "nicy-tee",
+    name: "Nicy T-Shirt",
+    price: 179000,
+    imageSrc: "/shirt/nicy-shirt.png",
+    imageAlt: "Nicy cat mascot printed on a T-shirt",
+  },
+  {
+    id: "nicy-plush",
+    name: "Nicy Plushie",
+    price: 249000,
+    imageSrc: "/plushie/nicy-plushie.jpg",
+    imageAlt: "Nicy cat plushie product photo",
+  },
+  {
+    id: "nicy-hoodie",
+    name: "Nicy Cozy Hoodie",
+    price: 289000,
+    imageSrc: "/shirt/nicy-shirt.png",
+    imageAlt: "Nicy hoodie mockup with mascot print",
+  },
+  {
+    id: "nicy-cap",
+    name: "Nicy Everyday Cap",
+    price: 129000,
+    imageSrc: "/shirt/nicy-shirt.png",
+    imageAlt: "Nicy cap product image",
+  },
+  {
+    id: "nicy-keychain",
+    name: "Nicy Acrylic Keychain",
+    price: 59000,
+    imageSrc: "/plushie/nicy-plushie.jpg",
+    imageAlt: "Nicy keychain closeup photo",
+  },
+  {
+    id: "nicy-tote",
+    name: "Nicy Canvas Tote",
+    price: 149000,
+    imageSrc: "/shirt/nicy-shirt.png",
+    imageAlt: "Nicy tote bag with printed mascot",
+  },
+];
+
+export function getProductById(productId: string) {
+  return PRODUCTS.find((product) => product.id === productId);
+}
+
+function cartFallback(): Cart {
+  return { items: [] };
+}
+
+function sign(value: string) {
+  return createHmac("sha256", SIGNING_SECRET).update(value).digest("base64url");
+}
+
+function toBase64Url(input: string) {
+  return Buffer.from(input, "utf8").toString("base64url");
+}
+
+function fromBase64Url(input: string) {
+  return Buffer.from(input, "base64url").toString("utf8");
+}
+
+export function buildSignedCartCookie(cart: Cart) {
+  const normalized: Cart = {
+    items: cart.items
+      .filter((item) => getProductById(item.productId))
+      .map((item) => ({
+        productId: item.productId,
+        quantity: Math.max(1, Math.floor(item.quantity)),
+      })),
+  };
+
+  // Deliberate demo simplification: we keep cart state in a signed cookie so readers can understand
+  // the complete flow without adding a database or client-side state management.
+  const payload = toBase64Url(JSON.stringify(normalized));
+  const signature = sign(payload);
+  return `${payload}.${signature}`;
+}
+
+export function readCartFromCookie(cookieValue?: string): Cart {
+  if (!cookieValue) {
+    return cartFallback();
+  }
+
+  const [payload, signature] = cookieValue.split(".");
+  if (!payload || !signature || sign(payload) !== signature) {
+    return cartFallback();
+  }
+
+  try {
+    const parsed = JSON.parse(fromBase64Url(payload)) as Cart;
+    if (!parsed || !Array.isArray(parsed.items)) {
+      return cartFallback();
+    }
+
+    return {
+      items: parsed.items
+        .filter(
+          (item) =>
+            typeof item?.productId === "string" &&
+            Number.isFinite(item?.quantity) &&
+            getProductById(item.productId),
+        )
+        .map((item) => ({
+          productId: item.productId,
+          quantity: Math.max(1, Math.floor(item.quantity)),
+        })),
+    };
+  } catch {
+    return cartFallback();
+  }
+}
+
+export function getCartLines(cart: Cart) {
+  return cart.items
+    .map((item) => {
+      const product = getProductById(item.productId);
+      if (!product) {
+        return null;
+      }
+
+      return {
+        product,
+        quantity: item.quantity,
+        lineTotal: product.price * item.quantity,
+      };
+    })
+    .filter((line): line is NonNullable<typeof line> => Boolean(line));
+}
+
+export function formatIdr(amount: number) {
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
+export function buildCheckoutPayload(lines: ReturnType<typeof getCartLines>): CheckoutPayload {
+  const amount = lines.reduce((sum, line) => sum + line.lineTotal, 0);
+  const reference = `FURRCHASE-${Date.now()}`;
+
+  return {
+    merchantId: "NICEPAY_FURRCHASE_DEMO",
+    reference,
+    currency: "IDR",
+    amount,
+    items: lines.map((line) => ({
+      id: line.product.id,
+      name: line.product.name,
+      qty: line.quantity,
+      unitPrice: line.product.price,
+      lineTotal: line.lineTotal,
+    })),
+    customer: {
+      name: "Demo Shopper",
+      email: "shopper@example.com",
+    },
+    returnUrl: "http://localhost:3000/result",
+    webhookUrl: "http://localhost:3000/api/webhook",
+  };
+}
