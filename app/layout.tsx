@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Bebas_Neue, Geist, Geist_Mono } from "next/font/google";
+import { Toaster } from "sonner";
 import "./globals.css";
 import { SiteShell } from "./components/site-shell";
 
@@ -36,6 +37,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <SiteShell>{children}</SiteShell>
+        <Toaster richColors position="top-center" />
       </body>
     </html>
   );

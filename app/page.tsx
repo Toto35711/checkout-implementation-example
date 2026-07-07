@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { addToCartAction } from "./actions";
+import { AddToCartForm } from "./components/add-to-cart-form";
 import { formatIdr, PRODUCTS } from "./lib/demo-store";
 
 const FEATURED_PRODUCT = PRODUCTS[0];
@@ -26,15 +26,11 @@ export default function CatalogPage() {
             A clean storefront demo that shows exactly how Furrchase sends products to NICEPAY hosted checkout.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <form action={addToCartAction}>
-              <input type="hidden" name="productId" value={FEATURED_PRODUCT.id} />
-              <button
-                type="submit"
-                className="cursor-pointer rounded-lg bg-[var(--brand)] px-5 py-3 text-sm font-semibold text-white hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-[var(--brand)] focus:ring-offset-2 focus:ring-offset-white"
-              >
-                Buy now
-              </button>
-            </form>
+            <AddToCartForm
+              productId={FEATURED_PRODUCT.id}
+              label="Buy now"
+              buttonClassName="cursor-pointer rounded-lg bg-[var(--brand)] px-5 py-3 text-sm font-semibold text-white hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-[var(--brand)] focus:ring-offset-2 focus:ring-offset-white"
+            />
             <Link
               href="/cart"
               className="inline-flex items-center gap-2 rounded-lg border border-[var(--line)] bg-white px-5 py-3 text-sm font-semibold text-[var(--foreground)]"
@@ -95,15 +91,12 @@ export default function CatalogPage() {
                 </span>
               </div>
 
-              <form action={addToCartAction} className="mt-4">
-                <input type="hidden" name="productId" value={product.id} />
-                <button
-                  type="submit"
-                  className="cursor-pointer rounded-lg border border-[var(--line)] bg-white px-4 py-2.5 text-sm font-semibold text-[var(--brand)] hover:border-[var(--brand)] focus:outline-none focus:ring-2 focus:ring-[var(--brand)] focus:ring-offset-2 focus:ring-offset-white"
-                >
-                  Add to cart
-                </button>
-              </form>
+              <AddToCartForm
+                productId={product.id}
+                label="Add to cart"
+                formClassName="mt-4"
+                buttonClassName="w-full cursor-pointer rounded-lg border border-[var(--line)] bg-white px-4 py-2.5 text-sm font-semibold text-[var(--brand)] hover:border-[var(--brand)] focus:outline-none focus:ring-2 focus:ring-[var(--brand)] focus:ring-offset-2 focus:ring-offset-white"
+              />
             </article>
           ))}
         </div>

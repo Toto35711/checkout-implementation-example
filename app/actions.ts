@@ -22,8 +22,9 @@ export async function addToCartAction(formData: FormData) {
     ? Math.max(1, Math.floor(quantity))
     : 1;
 
-  if (!getProductById(productId)) {
-    return;
+  const product = getProductById(productId);
+  if (!product) {
+    return { success: false as const };
   }
 
   const cookieStore = await cookies();
@@ -47,6 +48,11 @@ export async function addToCartAction(formData: FormData) {
 
   revalidatePath("/", "page");
   revalidatePath("/cart", "page");
+
+  return {
+    success: true as const,
+    productName: product.name,
+  };
 }
 
 export async function updateCartQuantityAction(formData: FormData) {
