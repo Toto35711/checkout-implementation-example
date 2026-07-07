@@ -1,5 +1,6 @@
 "use server";
 
+import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -92,6 +93,16 @@ export async function updateCartQuantityAction(formData: FormData) {
   redirect("/cart");
 }
 
+function buildNicepayTimestamp(date = new Date()) {
+  return date.toISOString().replace(/[-:T.]/g, "").slice(0, 14);
+}
+
+function buildMerchantToken(timestamp: string, iMid: string, referenceNo: string, amount: number, merchantKey: string) {
+  return createHash("sha256")
+    .update(`${timestamp}${iMid}${referenceNo}${amount}${merchantKey}`)
+    .digest("hex");
+}
+
 export async function checkoutAction(formData: FormData) {
   const payloadValue = formData.get("payload");
   const payloadRaw = typeof payloadValue === "string" ? payloadValue : "";
@@ -106,32 +117,108 @@ export async function checkoutAction(formData: FormData) {
     redirect("/cart");
   }
 
-  const createTransactionRequest = {
-    merchantId: payload.merchantId,
-    reference: payload.reference,
-    currency: payload.currency,
-    amount: payload.amount,
-    items: payload.items,
-    customer: payload.customer,
-    returnUrl: payload.returnUrl,
-    webhookUrl: payload.webhookUrl,
+  const iMid = process.env.NICEPAY_IMID ?? "IONPAYTEST";
+  const merchantKey = process.env.NICEPAY_MERCHANT_KEY ?? "";
+  const registrationUrl = process.env.NICEPAY_REGISTRATION_URL ?? "https://dev.nicepay.co.id/nicepay/redirect/v2/registration";
+  const timestamp = buildNicepayTimestamp();
+  const referenceNo = `OrdNo-${timestamp}`;
+  const merchantToken = buildMerchantToken(timestamp, iMid, referenceNo, payload.amount, merchantKey);
+
+  const registrationPayload = {
+    timeStamp: timestamp,
+    iMid,
+    payMethod: "05",
+    currency: "IDR",
+    amt: String(payload.amount),
+    referenceNo,
+    callBackUrl: "https://tototrapsilo.d/blog",
+    dbProcessUrl: "http://ptsv2.com/t/dbProcess/post",
+    goodsNm: "Testing Transaction Nicepay",
+    billingNm: "Ilman Majid Abdul Qodir",
+    billingPhone: "089501515444",
+    billingEmail: "ilman.majid@nicepay.co.id",
+    billingAddr: "Nicepay Company",
+    billingCity: "Nicepay City",
+    billingState: "toto.trapsilo@nicepay.co.id",
+    billingPostCd: "12345",
+    billingCountry: "Jakarta",
+    deliveryNm: "email@merchant.com",
+    deliveryPhone: "12345678",
+    deliveryAddr: "Jalan Bukit Berbunga 22",
+    deliveryCity: "Jakarta",
+    deliveryState: "DKI Jakarta",
+    deliveryPostCd: "12345",
+    deliveryCountry: "Indonesia",
+    description: "Makanan Khas Italia",
+    merchantToken,
+    userIP: "127.0.0.1",
+    cartData: JSON.stringify({
+      count: String(payload.items.length),
+      item: payload.items.map((item) => ({
+        img_url: "https://d3nevzfk7ii3be.cloudfront.net/igi/vOrGHXlovukA566A.medium",
+        goods_name: item.name,
+        goods_detail: item.name,
+        goods_amt: String(item.unitPrice),
+        goods_quantity: String(item.qty),
+      })),
+    }),
+    sellers: JSON.stringify([
+      {
+        sellersId: "SEL123",
+        sellersNm: "Sellers 1",
+        sellersEmail: "sellers@test.com",
+        sellersAddress: {
+          sellerNm: "Sellers",
+          sellerLastNm: "1",
+          sellerAddr: "jalan berbangsa 1",
+          sellerCity: "Jakarta Barat",
+          sellerPostCd: "12344",
+          sellerPhone: "08123456789",
+          sellerCountry: "ID",
+        },
+      },
+    ]),
+    mitraCd: "",
+    msId: "",
+    msFee: "",
+    msFeeType: "",
+    escrowCl: "",
   };
 
-  // Integration stub: replace this mock NICEPAY create-transaction call with the real endpoint.
-  // const createResponse = await fetch("https://api.nicepay.example/transactions", {
-  //   method: "POST",
-  //   headers: { "content-type": "application/json" },
-  //   body: JSON.stringify(createTransactionRequest),
-  // });
-  // const createTransactionResponse = await createResponse.json();
-  const createTransactionResponse = {
-    reference: payload.reference,
-    checkoutUrl: `https://sandbox.nicepay.example/checkout/${payload.reference}`,
-    requestEcho: createTransactionRequest,
-  };
+  const response = await fetch(registrationUrl, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      accept: "application/json",
+    },
+    body: JSON.stringify(registrationPayload),
+  });
+
+  console.log("NICEPAY registration request", registrationUrl, registrationPayload);
+
+  const responseText = await response.text();
+  console.log("NICEPAY registration response", response.status, responseText);
+  let registrationResponse: unknown;
+  try {
+    registrationResponse = responseText ? JSON.parse(responseText) : {};
+  } catch {
+    registrationResponse = { raw: responseText };
+  }
+
+  if (!response.ok) {
+    console.error("NICEPAY registration failed", response.status, registrationResponse);
+    redirect("/cart");
+  }
 
   const cookieStore = await cookies();
   cookieStore.delete(CART_COOKIE_NAME);
 
-  redirect(createTransactionResponse.checkoutUrl);
+  const redirectUrl =
+    typeof registrationResponse === "object" && registrationResponse !== null && "redirectUrl" in registrationResponse
+      ? String((registrationResponse as { redirectUrl?: string }).redirectUrl)
+      : typeof registrationResponse === "object" && registrationResponse !== null && "url" in registrationResponse
+        ? String((registrationResponse as { url?: string }).url)
+        : null;
+
+  redirect(redirectUrl ?? "/result?reference=" + referenceNo);
 }

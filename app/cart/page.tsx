@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
-import { checkoutAction, updateCartQuantityAction } from "../actions";
+import { updateCartQuantityAction } from "../actions";
 import {
   CART_COOKIE_NAME,
   buildCheckoutPayload,
@@ -9,6 +9,7 @@ import {
   getCartLines,
   readCartFromCookie,
 } from "../lib/demo-store";
+import { CheckoutForm } from "./checkout-form";
 
 export default async function CartPage() {
   const cookieStore = await cookies();
@@ -91,16 +92,11 @@ export default async function CartPage() {
                 <p className="text-xl font-bold text-zinc-900">Order total</p>
                 <p className="text-xl font-bold text-[#0f5132]">{formatIdr(total)}</p>
               </div>
-              <form action={checkoutAction} className="mt-5 flex justify-end">
-                <input type="hidden" name="payload" value={JSON.stringify(payload)} />
-                <button
-                  type="submit"
-                  className="rounded-full bg-[#0f5132] px-5 py-3 text-sm font-semibold text-white cursor-pointer hover:bg-[#0c3e27] focus:outline-none focus:ring-2 focus:ring-[#0f5132] focus:ring-offset-2 focus:ring-offset-white"
-                >
-                  Checkout with NICEPAY
-                </button>
-              </form>
             </div>
+          </section>
+
+          <section className="flex justify-end p-6">
+            <CheckoutForm payload={JSON.stringify(payload)} />
           </section>
 
           <section className="rounded-[1.75rem] border border-zinc-200 bg-zinc-950 p-6 text-zinc-100 shadow-sm">
