@@ -20,28 +20,28 @@ export default async function CartPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-6 py-10 lg:py-12">
-      <header className="rounded-[2rem] border border-zinc-200 bg-white p-6 shadow-sm lg:p-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.22em] text-zinc-500">Checkout cart</p>
-        <h1 className="mt-2 text-3xl font-black tracking-tight text-zinc-950 sm:text-4xl">Your cart</h1>
-        <p className="mt-3 max-w-2xl text-zinc-600">
+      <header className="rounded-[var(--radius-2xl)] border border-[var(--line)] bg-[var(--background-elevated)] p-6 shadow-[var(--shadow-soft)] lg:p-8">
+        <p className="text-sm font-semibold uppercase tracking-[0.22em] text-[var(--muted)]">Checkout cart</p>
+        <h1 className="mt-2 text-3xl font-black tracking-tight text-[var(--foreground)] sm:text-4xl">Your cart</h1>
+        <p className="mt-3 max-w-2xl text-[var(--muted)]">
           Furrchase keeps the cart server-side and shows the exact NICEPAY payload before checkout.
         </p>
       </header>
 
       {lines.length === 0 ? (
-        <section className="rounded-[1.75rem] border border-zinc-200 bg-zinc-50 p-6">
-          <p className="text-zinc-700">Your cart is empty.</p>
-          <Link href="/" className="mt-3 inline-block text-sm font-semibold text-[#0f5132]">
+        <section className="rounded-[var(--radius-xl)] border border-[var(--line)] bg-[#f7f9fc] p-6">
+          <p className="text-[var(--muted)]">Your cart is empty.</p>
+          <Link href="/" className="mt-3 inline-block text-sm font-semibold text-[var(--brand)]">
             Back to catalog
           </Link>
         </section>
       ) : (
         <>
-          <section className="rounded-[1.75rem] border border-zinc-200 bg-white p-6 shadow-sm">
+          <section className="rounded-[var(--radius-xl)] border border-[var(--line)] bg-[var(--background-elevated)] p-6 shadow-[var(--shadow-soft)]">
             <ul className="space-y-4">
               {lines.map((line) => (
-                <li key={line.product.id} className="grid items-center gap-4 border-b border-zinc-100 pb-4 last:border-b-0 last:pb-0 sm:grid-cols-[80px_minmax(0,1fr)_180px_88px]">
-                  <div className="relative h-20 w-20 overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-50">
+                <li key={line.product.id} className="grid items-center gap-4 border-b border-[#e8edf1] pb-4 last:border-b-0 last:pb-0 sm:grid-cols-[80px_minmax(0,1fr)_180px_88px]">
+                  <div className="relative h-20 w-20 overflow-hidden rounded-2xl border border-[var(--line)] bg-[#f5f7fa]">
                     <Image
                       src={line.product.imageSrc}
                       alt={line.product.imageAlt}
@@ -51,8 +51,8 @@ export default async function CartPage() {
                     />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-lg font-semibold text-zinc-950">{line.product.name}</p>
-                    <p className="text-sm text-zinc-600">{formatIdr(line.product.price)} each</p>
+                    <p className="text-lg font-semibold text-[var(--foreground)]">{line.product.name}</p>
+                    <p className="text-sm text-[var(--muted)]">{formatIdr(line.product.price)} each</p>
                   </div>
                   <div className="flex items-center justify-center gap-2">
                     <form action={updateCartQuantityAction}>
@@ -60,13 +60,13 @@ export default async function CartPage() {
                       <input type="hidden" name="delta" value="-1" />
                       <button
                         type="submit"
-                        className="flex h-9 w-9 items-center justify-center rounded-full border border-zinc-300 text-lg font-semibold text-zinc-700 transition hover:border-[#0f5132] hover:text-[#0f5132] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0f5132] focus:ring-offset-2 focus:ring-offset-white"
+                        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--line)] text-lg font-semibold text-[var(--muted)] transition hover:border-[var(--brand)] hover:text-[var(--brand)] focus:outline-none focus:ring-2 focus:ring-[var(--brand)] focus:ring-offset-2 focus:ring-offset-white"
                         aria-label={`Decrease quantity of ${line.product.name}`}
                       >
                         −
                       </button>
                     </form>
-                    <span className="min-w-10 text-center text-sm font-semibold text-zinc-950">
+                    <span className="min-w-10 text-center text-sm font-semibold text-[var(--foreground)]">
                       {line.quantity}
                     </span>
                     <form action={updateCartQuantityAction}>
@@ -74,23 +74,23 @@ export default async function CartPage() {
                       <input type="hidden" name="delta" value="1" />
                       <button
                         type="submit"
-                        className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0f5132] text-lg font-semibold text-white transition hover:brightness-95 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0f5132] focus:ring-offset-2 focus:ring-offset-white"
+                        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[var(--brand)] text-lg font-semibold text-white transition hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-[var(--brand)] focus:ring-offset-2 focus:ring-offset-white"
                         aria-label={`Increase quantity of ${line.product.name}`}
                       >
                         +
                       </button>
                     </form>
                   </div>
-                  <p className="text-left text-lg font-semibold text-zinc-950 sm:text-right">
+                  <p className="text-left text-lg font-semibold text-[var(--foreground)] sm:text-right">
                     {formatIdr(line.lineTotal)}
                   </p>
                 </li>
               ))}
             </ul>
-            <div className="mt-5 border-t border-zinc-200 pt-4">
+            <div className="mt-5 border-t border-[var(--line)] pt-4">
               <div className="flex items-center justify-between">
-                <p className="text-xl font-bold text-zinc-900">Order total</p>
-                <p className="text-xl font-bold text-[#0f5132]">{formatIdr(total)}</p>
+                <p className="text-xl font-bold text-[var(--foreground)]">Order total</p>
+                <p className="text-xl font-bold text-[var(--brand)]">{formatIdr(total)}</p>
               </div>
             </div>
           </section>
@@ -99,15 +99,15 @@ export default async function CartPage() {
             <CheckoutForm payload={JSON.stringify(payload)} />
           </section>
 
-          <section className="rounded-[1.75rem] border border-zinc-200 bg-zinc-950 p-6 text-zinc-100 shadow-sm">
+          <section className="rounded-[var(--radius-xl)] border border-[#d8e1ea] bg-[#0f2431] p-6 text-zinc-100 shadow-[var(--shadow-soft)]">
             <details className="group">
-              <summary className="cursor-pointer list-none text-sm font-semibold tracking-[0.16em] text-[#a7d8d0]">
+              <summary className="cursor-pointer list-none text-sm font-semibold tracking-[0.16em] text-[#8cc7de]">
                 <span className="inline-flex items-center gap-2">
                   TRANSACTION PAYLOAD PREVIEW
                   <span className="text-xs text-zinc-400 transition group-open:rotate-180">⌄</span>
                 </span>
               </summary>
-              <pre className="mt-4 overflow-x-auto rounded-2xl bg-zinc-900 p-4 text-xs leading-6">
+              <pre className="mt-4 overflow-x-auto rounded-2xl bg-[#0a1b25] p-4 text-xs leading-6">
 {JSON.stringify(payload, null, 2)}
               </pre>
             </details>

@@ -37,20 +37,20 @@ function statusUI(status: Status) {
   if (status === "success") {
     return {
       title: "Payment successful",
-      tone: "text-emerald-700",
+      tone: "text-[var(--success)]",
       detail: "NICEPAY marked this transaction as paid.",
     };
   }
   if (status === "failed") {
     return {
       title: "Payment failed",
-      tone: "text-rose-700",
+      tone: "text-[var(--danger)]",
       detail: "The payment attempt was not completed.",
     };
   }
   return {
     title: "Payment pending",
-    tone: "text-[#2f8f91]",
+    tone: "text-[var(--brand)]",
     detail: "The gateway has not resolved this transaction yet.",
   };
 }
@@ -67,9 +67,9 @@ export default async function ResultPage({
   if (!reference) {
     return (
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-6 py-14">
-        <h1 className="text-3xl font-bold text-zinc-900">Missing transaction reference</h1>
-        <p className="text-zinc-700">Open this page with a reference query parameter.</p>
-        <Link href="/" className="text-sm font-semibold text-[#2f8f91]">
+        <h1 className="text-3xl font-bold text-[var(--foreground)]">Missing transaction reference</h1>
+        <p className="text-[var(--muted)]">Open this page with a reference query parameter.</p>
+        <Link href="/" className="text-sm font-semibold text-[var(--brand)]">
           Back to catalog
         </Link>
       </main>
@@ -83,22 +83,22 @@ export default async function ResultPage({
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-6 py-14">
-      <section className="rounded-2xl border border-zinc-200 bg-white p-6">
-        <p className="text-sm font-semibold tracking-[0.2em] text-zinc-500">FURRCHASE RESULT</p>
+      <section className="rounded-[var(--radius-xl)] border border-[var(--line)] bg-[var(--background-elevated)] p-6 shadow-[var(--shadow-soft)]">
+        <p className="text-sm font-semibold tracking-[0.2em] text-[var(--muted)]">FURRCHASE RESULT</p>
         <h1 className={`mt-2 text-3xl font-bold ${ui.tone}`}>{ui.title}</h1>
-        <p className="mt-2 text-zinc-700">{ui.detail}</p>
+        <p className="mt-2 text-[var(--muted)]">{ui.detail}</p>
       </section>
 
-      <section className="rounded-2xl border border-zinc-200 bg-zinc-50 p-6">
-        <p className="text-sm text-zinc-600">Reference</p>
-        <p className="text-lg font-semibold text-zinc-900">{verified.reference}</p>
-        <p className="mt-3 text-sm text-zinc-600">Status</p>
-        <p className="text-lg font-semibold text-zinc-900">{verified.status}</p>
-        <p className="mt-3 text-sm text-zinc-600">Gateway message</p>
-        <p className="text-zinc-800">{verified.message}</p>
+      <section className="rounded-[var(--radius-xl)] border border-[var(--line)] bg-[#f7f9fc] p-6">
+        <p className="text-sm text-[var(--muted)]">Reference</p>
+        <p className="text-lg font-semibold text-[var(--foreground)]">{verified.reference}</p>
+        <p className="mt-3 text-sm text-[var(--muted)]">Status</p>
+        <p className="text-lg font-semibold text-[var(--foreground)]">{verified.status}</p>
+        <p className="mt-3 text-sm text-[var(--muted)]">Gateway message</p>
+        <p className="text-[var(--foreground)]">{verified.message}</p>
       </section>
 
-      <Link href="/" className="text-sm font-semibold text-[#2f8f91]">
+      <Link href="/" className="text-sm font-semibold text-[var(--brand)]">
         Back to catalog
       </Link>
     </main>

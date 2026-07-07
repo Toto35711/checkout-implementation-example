@@ -44,11 +44,11 @@ export function CheckoutForm({ payload }: CheckoutFormProps) {
   return (
     <form onSubmit={handleSubmit} className="mt-5 flex flex-col items-end gap-3">
       <input type="hidden" name="payload" value={payload} />
-      {error ? <p className="text-sm text-red-400">{error}</p> : null}
+      {error ? <p className="text-sm text-[var(--danger)]">{error}</p> : null}
       <button
         type="submit"
         disabled={isSubmitting}
-        className="rounded-full bg-[#0f5132] px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer transition hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-[#0f5132] focus:ring-offset-2 focus:ring-offset-white"
+        className="cursor-pointer rounded-lg bg-[var(--brand)] px-5 py-3 text-sm font-semibold text-white transition hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-[var(--brand)] focus:ring-offset-2 focus:ring-offset-white disabled:cursor-not-allowed disabled:opacity-70"
       >
         {isSubmitting ? "Processing..." : "Checkout with NICEPAY"}
       </button>
