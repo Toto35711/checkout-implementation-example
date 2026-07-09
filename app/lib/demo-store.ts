@@ -33,6 +33,7 @@ export type CheckoutPayload = {
     qty: number;
     unitPrice: number;
     lineTotal: number;
+    imageSrc?: string;
   }>;
   customer: {
     name: string;
@@ -205,6 +206,7 @@ export function buildCheckoutPayload(lines: ReturnType<typeof getCartLines>): Ch
       qty: line.quantity,
       unitPrice: line.product.price,
       lineTotal: line.lineTotal,
+      imageSrc: line.product.imageSrc,
     })),
     customer: {
       name: "Demo Shopper",

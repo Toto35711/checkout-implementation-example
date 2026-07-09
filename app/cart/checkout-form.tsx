@@ -42,7 +42,7 @@ export function CheckoutForm({ payload }: CheckoutFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-5 flex flex-col items-end gap-3">
+    <form onSubmit={handleSubmit} className="flex flex-col items-end gap-3">
       <input type="hidden" name="payload" value={payload} />
       {error ? <p className="text-sm text-[var(--danger)]">{error}</p> : null}
       <button

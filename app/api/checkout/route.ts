@@ -48,18 +48,19 @@ export async function POST(request: NextRequest) {
     }
     const timestamp = buildNicepayTimestamp();
     const referenceNo = `OrdNo-${timestamp}`;
-    const merchantToken = buildMerchantToken(timestamp, iMid, referenceNo, 100000, merchantKey);
+    const amount = parsedPayload.amount;
+    const merchantToken = buildMerchantToken(timestamp, iMid, referenceNo, amount, merchantKey);
 
     const registrationPayload = {
       timeStamp: timestamp,
       iMid,
       payMethod: "00",
-      currency: "IDR",
-      amt: "100000",
+      currency: parsedPayload.currency,
+      amt: String(amount),
       referenceNo,
-      callBackUrl: "https://tototrapsilo.d/blog",
-      dbProcessUrl: "http://ptsv2.com/t/dbProcess/post",
-      goodsNm: "Testing Transaction Nicepay",
+      callBackUrl: "https://pg.tototrapsilo.id/result",
+      dbProcessUrl: "https://pg.tototrapsilo.id/api/webhook",
+      goodsNm: parsedPayload.items.map((item) => item.name).join(", ") || "Cart items",
       billingNm: "Ilman Majid Abdul Qodir",
       billingPhone: "089501515444",
       billingEmail: "ilman.majid@nicepay.co.id",
@@ -78,7 +79,16 @@ export async function POST(request: NextRequest) {
       description: "Makanan Khas Italia",
       merchantToken,
       userIP: "127.0.0.1",
-      cartData: "{\"count\":\"2\",\"item\":[{\"img_url\":\"https://d3nevzfk7ii3be.cloudfront.net/igi/vOrGHXlovukA566A.medium\",\"goods_name\":\"Nokia 3360\",\"goods_detail\":\"Old Nokia 3360\",\"goods_amt\":\"100000\",\"goods_quantity\":\"1\"},{\"img_url\":\"https://d3nevzfk7ii3be.cloudfront.net/igi/vOrGHXlovukA566A.medium\",\"goods_name\":\"Nokia 3360\",\"goods_detail\":\"Old Nokia 3360\",\"goods_amt\":\"0\",\"goods_quantity\":\"1\"}]}",
+      cartData: JSON.stringify({
+        count: String(parsedPayload.items.length),
+        item: parsedPayload.items.map((item) => ({
+          img_url: "",
+          goods_name: item.name,
+          goods_detail: item.name,
+          goods_amt: String(item.unitPrice * item.qty),
+          goods_quantity: String(item.qty),
+        })),
+      }),
       sellers: JSON.stringify([
         {
           sellersId: "SEL123",

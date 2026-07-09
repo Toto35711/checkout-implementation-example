@@ -98,20 +98,6 @@ export default async function CartPage() {
           <section className="flex justify-end p-6">
             <CheckoutForm payload={JSON.stringify(payload)} />
           </section>
-
-          <section className="rounded-[var(--radius-xl)] border border-[#d8e1ea] bg-[#0f2431] p-6 text-zinc-100 shadow-[var(--shadow-soft)]">
-            <details className="group">
-              <summary className="cursor-pointer list-none text-sm font-semibold tracking-[0.16em] text-[#8cc7de]">
-                <span className="inline-flex items-center gap-2">
-                  TRANSACTION PAYLOAD PREVIEW
-                  <span className="text-xs text-zinc-400 transition group-open:rotate-180">⌄</span>
-                </span>
-              </summary>
-              <pre className="mt-4 overflow-x-auto rounded-2xl bg-[#0a1b25] p-4 text-xs leading-6">
-{JSON.stringify(payload, null, 2)}
-              </pre>
-            </details>
-          </section>
         </>
       )}
     </main>

@@ -19,5 +19,7 @@ export async function POST(request: NextRequest) {
     raw: payload,
   };
 
+  console.log("NICEPAY webhook received", normalizedEvent);
+
   return NextResponse.json({ ok: true, received: normalizedEvent }, { status: 200 });
 }

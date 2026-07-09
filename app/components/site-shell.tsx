@@ -13,13 +13,6 @@ export async function SiteShell({ children }: Readonly<{ children: ReactNode }>)
       <header className="sticky top-0 z-50 border-b border-[var(--line)] bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-4 sm:py-5">
           <div className="flex items-center gap-4">
-            <button
-              type="button"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--line)] text-xl text-[var(--foreground)]"
-              aria-label="Open navigation"
-            >
-              <span aria-hidden="true">≡</span>
-            </button>
             <Link href="/" className="flex items-center gap-3">
               <span className="text-2xl font-medium tracking-tight">furr</span>
               <span className="h-6 w-px bg-[var(--line)]" />
@@ -27,17 +20,7 @@ export async function SiteShell({ children }: Readonly<{ children: ReactNode }>)
             </Link>
           </div>
 
-          <nav className="hidden items-center gap-7 text-sm font-semibold text-[var(--muted)] md:flex">
-            <Link href="/" className="hover:text-[var(--foreground)]">Shop</Link>
-            <Link href="/result?reference=FURRCHASE-demo-pending" className="hover:text-[var(--foreground)]">
-              Track payment
-            </Link>
-          </nav>
-
           <div className="flex items-center gap-3">
-            <div className="hidden items-center rounded-full border border-[var(--line)] bg-[var(--background-elevated)] px-4 py-2 text-sm text-[var(--muted)] lg:flex lg:min-w-72">
-              <span>Search products</span>
-            </div>
             <Link
               href="/cart"
               className="inline-flex items-center gap-2 rounded-lg border border-[#90afbd] bg-[#f8fcff] px-4 py-2 text-sm font-semibold text-[var(--brand)]"
