@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "node:crypto";
+import { PRODUCTS } from "@/app/lib/demo-store";
+import { NICEPAY_MERCHANT_PROFILE, resolveStoreUrls } from "@/app/lib/nicepay";
 
 function buildNicepayTimestamp(date = new Date()) {
   return date.toISOString().replace(/[-:T.]/g, "").slice(0, 14);
@@ -50,6 +52,7 @@ export async function POST(request: NextRequest) {
     const referenceNo = `OrdNo-${timestamp}`;
     const amount = parsedPayload.amount;
     const merchantToken = buildMerchantToken(timestamp, iMid, referenceNo, amount, merchantKey);
+    const { callBackUrl, dbProcessUrl } = resolveStoreUrls();
 
     const registrationPayload = {
       timeStamp: timestamp,
@@ -58,53 +61,42 @@ export async function POST(request: NextRequest) {
       currency: parsedPayload.currency,
       amt: String(amount),
       referenceNo,
-      callBackUrl: "https://pg.tototrapsilo.id/result",
-      dbProcessUrl: "https://pg.tototrapsilo.id/api/webhook",
+      callBackUrl,
+      dbProcessUrl,
       goodsNm: parsedPayload.items.map((item) => item.name).join(", ") || "Cart items",
-      billingNm: "Ilman Majid Abdul Qodir",
-      billingPhone: "089501515444",
-      billingEmail: "ilman.majid@nicepay.co.id",
-      billingAddr: "Nicepay Company",
-      billingCity: "Nicepay City",
-      billingState: "toto.trapsilo@nicepay.co.id",
-      billingPostCd: "12345",
-      billingCountry: "Jakarta",
-      deliveryNm: "email@merchant.com",
-      deliveryPhone: "12345678",
-      deliveryAddr: "Jalan Bukit Berbunga 22",
-      deliveryCity: "Jakarta",
-      deliveryState: "DKI Jakarta",
-      deliveryPostCd: "12345",
-      deliveryCountry: "Indonesia",
+      billingNm: NICEPAY_MERCHANT_PROFILE.billing.name,
+      billingPhone: NICEPAY_MERCHANT_PROFILE.billing.phone,
+      billingEmail: NICEPAY_MERCHANT_PROFILE.billing.email,
+      billingAddr: NICEPAY_MERCHANT_PROFILE.billing.address,
+      billingCity: NICEPAY_MERCHANT_PROFILE.billing.city,
+      billingState: NICEPAY_MERCHANT_PROFILE.billing.state,
+      billingPostCd: NICEPAY_MERCHANT_PROFILE.billing.postCode,
+      billingCountry: NICEPAY_MERCHANT_PROFILE.billing.country,
+      deliveryNm: NICEPAY_MERCHANT_PROFILE.delivery.name,
+      deliveryPhone: NICEPAY_MERCHANT_PROFILE.delivery.phone,
+      deliveryAddr: NICEPAY_MERCHANT_PROFILE.delivery.address,
+      deliveryCity: NICEPAY_MERCHANT_PROFILE.delivery.city,
+      deliveryState: NICEPAY_MERCHANT_PROFILE.delivery.state,
+      deliveryPostCd: NICEPAY_MERCHANT_PROFILE.delivery.postCode,
+      deliveryCountry: NICEPAY_MERCHANT_PROFILE.delivery.country,
       description: "Makanan Khas Italia",
       merchantToken,
       userIP: "127.0.0.1",
       cartData: JSON.stringify({
         count: String(parsedPayload.items.length),
-        item: parsedPayload.items.map((item) => ({
-          img_url: "",
-          goods_name: item.name,
-          goods_detail: item.name,
-          goods_amt: String(item.unitPrice * item.qty),
-          goods_quantity: String(item.qty),
-        })),
+        item: parsedPayload.items.map((item) => {
+          const product = PRODUCTS.find((catalogProduct) => catalogProduct.name === item.name);
+
+          return {
+            img_url: product?.imageSrc ?? "",
+            goods_name: item.name,
+            goods_detail: item.name,
+            goods_amt: String(item.unitPrice * item.qty),
+            goods_quantity: String(item.qty),
+          };
+        }),
       }),
-      sellers: JSON.stringify([
-        {
-          sellersId: "SEL123",
-          sellersNm: "Sellers 1",
-          sellersEmail: "sellers@test.com",
-          sellersAddress: {
-            sellerNm: "Sellers",
-            sellerLastNm: "1",
-            sellerAddr: "jalan berbangsa 1",
-            sellerCity: "Jakarta Barat",
-            sellerPostCd: "12344",
-            sellerPhone: "08123456789",
-            sellerCountry: "ID",
-          },
-        },
-      ]),
+      sellers: JSON.stringify(NICEPAY_MERCHANT_PROFILE.sellers),
       mitraCd: "",
       msId: "",
       msFee: "",

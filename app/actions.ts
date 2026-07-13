@@ -6,11 +6,13 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import {
   CART_COOKIE_NAME,
+  PRODUCTS,
   buildSignedCartCookie,
   getProductById,
   readCartFromCookie,
   type CheckoutPayload,
 } from "./lib/demo-store";
+import { NICEPAY_MERCHANT_PROFILE, resolveStoreUrls } from "./lib/nicepay";
 
 const ONE_WEEK_SECONDS = 60 * 60 * 24 * 7;
 
@@ -129,61 +131,51 @@ export async function checkoutAction(formData: FormData) {
   const timestamp = buildNicepayTimestamp();
   const referenceNo = `OrdNo-${timestamp}`;
   const merchantToken = buildMerchantToken(timestamp, iMid, referenceNo, payload.amount, merchantKey);
+  const { callBackUrl, dbProcessUrl } = resolveStoreUrls();
 
   const registrationPayload = {
     timeStamp: timestamp,
     iMid,
-    payMethod: "05",
+    payMethod: "00",
     currency: "IDR",
     amt: String(payload.amount),
     referenceNo,
-    callBackUrl: "https://tototrapsilo.d/blog",
-    dbProcessUrl: "http://ptsv2.com/t/dbProcess/post",
+    callBackUrl,
+    dbProcessUrl,
     goodsNm: "Testing Transaction Nicepay",
-    billingNm: "Ilman Majid Abdul Qodir",
-    billingPhone: "089501515444",
-    billingEmail: "ilman.majid@nicepay.co.id",
-    billingAddr: "Nicepay Company",
-    billingCity: "Nicepay City",
-    billingState: "toto.trapsilo@nicepay.co.id",
-    billingPostCd: "12345",
-    billingCountry: "Jakarta",
-    deliveryNm: "email@merchant.com",
-    deliveryPhone: "12345678",
-    deliveryAddr: "Jalan Bukit Berbunga 22",
-    deliveryCity: "Jakarta",
-    deliveryState: "DKI Jakarta",
-    deliveryPostCd: "12345",
-    deliveryCountry: "Indonesia",
+    billingNm: NICEPAY_MERCHANT_PROFILE.billing.name,
+    billingPhone: NICEPAY_MERCHANT_PROFILE.billing.phone,
+    billingEmail: NICEPAY_MERCHANT_PROFILE.billing.email,
+    billingAddr: NICEPAY_MERCHANT_PROFILE.billing.address,
+    billingCity: NICEPAY_MERCHANT_PROFILE.billing.city,
+    billingState: NICEPAY_MERCHANT_PROFILE.billing.state,
+    billingPostCd: NICEPAY_MERCHANT_PROFILE.billing.postCode,
+    billingCountry: NICEPAY_MERCHANT_PROFILE.billing.country,
+    deliveryNm: NICEPAY_MERCHANT_PROFILE.delivery.name,
+    deliveryPhone: NICEPAY_MERCHANT_PROFILE.delivery.phone,
+    deliveryAddr: NICEPAY_MERCHANT_PROFILE.delivery.address,
+    deliveryCity: NICEPAY_MERCHANT_PROFILE.delivery.city,
+    deliveryState: NICEPAY_MERCHANT_PROFILE.delivery.state,
+    deliveryPostCd: NICEPAY_MERCHANT_PROFILE.delivery.postCode,
+    deliveryCountry: NICEPAY_MERCHANT_PROFILE.delivery.country,
     description: "Makanan Khas Italia",
     merchantToken,
     userIP: "127.0.0.1",
     cartData: JSON.stringify({
       count: String(payload.items.length),
-      item: payload.items.map((item) => ({
-        img_url: "https://d3nevzfk7ii3be.cloudfront.net/igi/vOrGHXlovukA566A.medium",
-        goods_name: item.name,
-        goods_detail: item.name,
-        goods_amt: String(item.unitPrice),
-        goods_quantity: String(item.qty),
-      })),
+      item: payload.items.map((item) => {
+        const product = PRODUCTS.find((catalogProduct) => catalogProduct.id === item.id);
+
+        return {
+          img_url: item.imageSrc ?? product?.imageSrc ?? "",
+          goods_name: item.name,
+          goods_detail: item.name,
+          goods_amt: String(item.unitPrice),
+          goods_quantity: String(item.qty),
+        };
+      }),
     }),
-    sellers: JSON.stringify([
-      {
-        sellersId: "SEL123",
-        sellersNm: "Sellers 1",
-        sellersEmail: "sellers@test.com",
-        sellersAddress: {
-          sellerNm: "Sellers",
-          sellerLastNm: "1",
-          sellerAddr: "jalan berbangsa 1",
-          sellerCity: "Jakarta Barat",
-          sellerPostCd: "12344",
-          sellerPhone: "08123456789",
-          sellerCountry: "ID",
-        },
-      },
-    ]),
+    sellers: JSON.stringify(NICEPAY_MERCHANT_PROFILE.sellers),
     mitraCd: "",
     msId: "",
     msFee: "",
