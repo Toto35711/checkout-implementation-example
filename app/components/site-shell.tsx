@@ -14,9 +14,9 @@ export async function SiteShell({ children }: Readonly<{ children: ReactNode }>)
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-4 sm:py-5">
           <div className="flex items-center gap-4">
             <Link href="/" className="flex items-center gap-3">
-              <span className="text-2xl font-medium tracking-tight">furr</span>
+              <span className="text-2xl font-medium tracking-tight">NICEPAY</span>
               <span className="h-6 w-px bg-[var(--line)]" />
-              <span className="text-3xl font-semibold tracking-tight">chase</span>
+              <span className="text-3xl font-semibold tracking-tight">Shop</span>
             </Link>
           </div>
 
@@ -38,9 +38,9 @@ export async function SiteShell({ children }: Readonly<{ children: ReactNode }>)
       <footer className="mt-8 border-t border-[var(--line)] bg-white/80">
         <div className="mx-auto grid w-full max-w-6xl gap-8 px-6 py-10 sm:grid-cols-2 lg:grid-cols-3">
           <div>
-            <p className="text-lg font-semibold tracking-tight">Furrchase</p>
+            <p className="text-lg font-semibold tracking-tight">NICEPAY Shop</p>
             <p className="mt-3 text-sm leading-6 text-[var(--muted)]">
-              Demo storefront for explaining how a merchant hands a cart to NICEPAY hosted checkout.
+              This is a demo storefront that shows how to integrate NICEPAY hosted checkout into your application. This is for testing purposes only.
             </p>
           </div>
           <div>
@@ -53,9 +53,9 @@ export async function SiteShell({ children }: Readonly<{ children: ReactNode }>)
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[var(--muted)]">Learn</p>
             <ul className="mt-3 space-y-2 text-sm text-[var(--muted)]">
-              <li>Hosted checkout flow</li>
-              <li>Webhook verification</li>
-              <li>Server Actions</li>
+              <li><Link href="https://docs.nicepay.co.id/en" target="_blank">Docs</Link></li>
+              <li><Link href="https://docs.nicepay.co.id/en/nicepay-api-checkout" target="_blank">API Checkout</Link></li>
+              <li><Link href="https://docs.nicepay.co.id/en/payment-page-customization" target="_blank">Checkout Customization</Link></li>
             </ul>
           </div>
         </div>

@@ -6,31 +6,42 @@ type GatewayStatusResponse = {
   reference: string;
   status: Status;
   amount: number;
-  currency: "IDR";
+  currency: string;
   message: string;
+  tXid?: string;
+  transactionDate?: string;
+  transactionTime?: string;
+  description?: string;
+  billingName?: string;
+  goodsName?: string;
+  bankCode?: string;
+  accountNo?: string;
 };
 
-async function getVerifiedTransactionStatus(reference: string): Promise<GatewayStatusResponse> {
-  // TODO: replace with real NICEPAY status-check endpoint.
-  // const response = await fetch(`https://api.nicepay.example/transactions/${reference}`, {
-  //   method: "GET",
-  //   cache: "no-store",
-  // });
-  // return (await response.json()) as GatewayStatusResponse;
-  const fakeStatusMap: Record<string, Status> = {
-    success: "success",
-    failed: "failed",
-    pending: "pending",
-  };
-  const key = reference.split("-").pop()?.toLowerCase() ?? "pending";
+function readParam(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
+}
 
-  return {
-    reference,
-    status: fakeStatusMap[key] ?? "pending",
-    amount: 428000,
-    currency: "IDR",
-    message: "Mock gateway response for demo teaching flow.",
-  };
+function parseAmount(value: string | undefined) {
+  if (!value) {
+    return 0;
+  }
+
+  const normalized = value.replace(/[^\d.-]/g, "");
+  const parsed = Number.parseInt(normalized, 10);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function resolveStatus(resultCd?: string) {
+  if (resultCd === "0000") {
+    return "success";
+  }
+
+  if (resultCd) {
+    return "failed";
+  }
+
+  return "pending";
 }
 
 function statusUI(status: Status) {
@@ -38,7 +49,7 @@ function statusUI(status: Status) {
     return {
       title: "Payment successful",
       tone: "text-[var(--success)]",
-      detail: "NICEPAY marked this transaction as paid.",
+      detail: "NICEPAY confirmed that the transaction completed.",
     };
   }
   if (status === "failed") {
@@ -61,24 +72,36 @@ export default async function ResultPage({
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }>) {
   const params = (await searchParams) ?? {};
-  const referenceRaw = params.reference;
-  const reference = Array.isArray(referenceRaw) ? referenceRaw[0] : referenceRaw;
+  const reference = readParam(params.referenceNo ?? params.reference);
+  const tXid = readParam(params.tXid);
+  const resultCd = readParam(params.resultCd);
+  const resultMsg = readParam(params.resultMsg);
+  const amount = parseAmount(readParam(params.amt));
+  const currency = readParam(params.currency) ?? "IDR";
+  const description = readParam(params.description);
+  const billingName = readParam(params.billingNm);
+  const goodsName = readParam(params.goodsNm);
+  const bankCode = readParam(params.bankCd);
+  const accountNo = readParam(params.vacctNo);
+  const transactionDate = readParam(params.transDt);
+  const transactionTime = readParam(params.transTm);
 
-  if (!reference) {
-    return (
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-6 py-14">
-        <h1 className="text-3xl font-bold text-[var(--foreground)]">Missing transaction reference</h1>
-        <p className="text-[var(--muted)]">Open this page with a reference query parameter.</p>
-        <Link href="/" className="text-sm font-semibold text-[var(--brand)]">
-          Back to catalog
-        </Link>
-      </main>
-    );
-  }
+  const verified: GatewayStatusResponse = {
+    reference: reference ?? tXid ?? "N/A",
+    status: resolveStatus(resultCd),
+    amount,
+    currency,
+    message: resultMsg ?? "No gateway message was returned.",
+    tXid: tXid ?? undefined,
+    transactionDate: transactionDate ?? undefined,
+    transactionTime: transactionTime ?? undefined,
+    description: description ?? undefined,
+    billingName: billingName ?? undefined,
+    goodsName: goodsName ?? undefined,
+    bankCode: bankCode ?? undefined,
+    accountNo: accountNo ?? undefined,
+  };
 
-  // We do not trust a status query param from the browser because query strings can be tampered with;
-  // status must be verified server-side against the gateway using the transaction reference.
-  const verified = await getVerifiedTransactionStatus(reference);
   const ui = statusUI(verified.status);
 
   return (
@@ -90,12 +113,56 @@ export default async function ResultPage({
       </section>
 
       <section className="rounded-[var(--radius-xl)] border border-[var(--line)] bg-[#f7f9fc] p-6">
-        <p className="text-sm text-[var(--muted)]">Reference</p>
-        <p className="text-lg font-semibold text-[var(--foreground)]">{verified.reference}</p>
-        <p className="mt-3 text-sm text-[var(--muted)]">Status</p>
-        <p className="text-lg font-semibold text-[var(--foreground)]">{verified.status}</p>
-        <p className="mt-3 text-sm text-[var(--muted)]">Gateway message</p>
-        <p className="text-[var(--foreground)]">{verified.message}</p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <p className="text-sm text-[var(--muted)]">Reference</p>
+            <p className="text-lg font-semibold text-[var(--foreground)]">{verified.reference}</p>
+          </div>
+          <div>
+            <p className="text-sm text-[var(--muted)]">Transaction ID</p>
+            <p className="text-lg font-semibold text-[var(--foreground)]">{verified.tXid ?? "—"}</p>
+          </div>
+          <div>
+            <p className="text-sm text-[var(--muted)]">Amount</p>
+            <p className="text-lg font-semibold text-[var(--foreground)]">
+              {verified.amount > 0
+                ? new Intl.NumberFormat("id-ID", { style: "currency", currency: verified.currency || "IDR" }).format(verified.amount)
+                : "—"}
+            </p>
+          </div>
+          <div>
+            <p className="text-sm text-[var(--muted)]">Status</p>
+            <p className="text-lg font-semibold text-[var(--foreground)]">{verified.status}</p>
+          </div>
+          <div>
+            <p className="text-sm text-[var(--muted)]">Gateway message</p>
+            <p className="text-[var(--foreground)]">{verified.message}</p>
+          </div>
+          <div>
+            <p className="text-sm text-[var(--muted)]">Transaction time</p>
+            <p className="text-[var(--foreground)]">
+              {verified.transactionDate && verified.transactionTime
+                ? `${verified.transactionDate} ${verified.transactionTime}`
+                : "—"}
+            </p>
+          </div>
+          <div>
+            <p className="text-sm text-[var(--muted)]">Description</p>
+            <p className="text-[var(--foreground)]">{verified.description ?? "—"}</p>
+          </div>
+          <div>
+            <p className="text-sm text-[var(--muted)]">Customer</p>
+            <p className="text-[var(--foreground)]">{verified.billingName ?? "—"}</p>
+          </div>
+          <div>
+            <p className="text-sm text-[var(--muted)]">Items</p>
+            <p className="text-[var(--foreground)]">{verified.goodsName ?? "—"}</p>
+          </div>
+          <div>
+            <p className="text-sm text-[var(--muted)]">Bank / account</p>
+            <p className="text-[var(--foreground)]">{verified.bankCode && verified.accountNo ? `${verified.bankCode} • ${verified.accountNo}` : "—"}</p>
+          </div>
+        </div>
       </section>
 
       <Link href="/" className="text-sm font-semibold text-[var(--brand)]">

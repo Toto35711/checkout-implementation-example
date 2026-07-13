@@ -13,6 +13,9 @@
   --radius-xl: 1.5rem;
   --radius-2xl: 2rem;
   --shadow-soft: 0 14px 40px -26px rgba(17, 24, 39, 0.38);
+  --font-geist-sans: Inter, "Segoe UI", Arial, sans-serif;
+  --font-geist-mono: "SFMono-Regular", Consolas, monospace;
+  --font-bebas-neue: "Trebuchet MS", "Arial Black", Arial, sans-serif;
   --font-display: var(--font-bebas-neue);
 }
 

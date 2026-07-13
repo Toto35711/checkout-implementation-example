@@ -23,7 +23,7 @@ export default function CatalogPage() {
             <span className="block text-[#b5bcc5]">COLLECTION</span>
           </h1>
           <p className="mt-4 max-w-xl text-base leading-7 text-[var(--muted)] sm:text-lg">
-            A clean storefront demo that shows exactly how Furrchase sends products to NICEPAY hosted checkout.
+            Made from 100% cotton, perfect for casual wear and will keep you cool during the hot summer months.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <AddToCartForm
@@ -59,10 +59,6 @@ export default function CatalogPage() {
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.22em] text-[var(--muted)]">Latest products</p>
             <h2 className="mt-2 text-2xl font-bold text-[var(--foreground)] sm:text-3xl">The picks for Nicy fans</h2>
-          </div>
-          <div className="hidden min-w-52 items-center justify-between border-b border-[var(--line)] pb-2 text-sm text-[var(--muted)] sm:flex">
-            <span>Sort by</span>
-            <span aria-hidden="true">⌄</span>
           </div>
         </div>
 
