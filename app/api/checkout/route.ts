@@ -91,7 +91,7 @@ export async function POST(request: NextRequest) {
             img_url: product?.imageSrc ?? "",
             goods_name: item.name,
             goods_detail: item.name,
-            goods_amt: String(item.unitPrice * item.qty),
+            goods_amt: String(item.unitPrice),
             goods_quantity: String(item.qty),
           };
         }),
