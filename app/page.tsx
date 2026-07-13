@@ -8,8 +8,11 @@ const REGULAR_PRODUCTS = PRODUCTS.slice(1);
 
 export default function CatalogPage() {
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-6 py-10 lg:py-12">
-      <section className="grid gap-6 rounded-[var(--radius-2xl)] border border-[var(--line)] bg-[var(--background-elevated)] p-6 shadow-[var(--shadow-soft)] lg:grid-cols-[90px_1fr_0.95fr] lg:p-8">
+    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-4 py-8 sm:px-6 lg:py-12">
+      <section className="grid gap-5 rounded-[var(--radius-2xl)] border border-[var(--line)] bg-[var(--background-elevated)] p-4 shadow-[var(--shadow-soft)] sm:p-6 lg:grid-cols-[80px_1fr_0.95fr] lg:gap-6 lg:p-8">
+        <div className="flex items-center justify-start border-b border-[var(--line)] pb-3 lg:hidden">
+          <p className="text-sm font-semibold uppercase tracking-[0.28em] text-[var(--muted)]">Discover</p>
+        </div>
         <div className="hidden items-center justify-center border-r border-[var(--line)] pr-5 lg:flex">
           <p className="[writing-mode:vertical-rl] text-[2rem] font-medium tracking-[0.08em] text-[var(--foreground)] [transform:rotate(180deg)]">
             Discover
@@ -17,23 +20,23 @@ export default function CatalogPage() {
         </div>
 
         <div className="flex flex-col justify-center">
-          <p className="text-sm font-semibold uppercase tracking-[0.25em] text-[var(--brand)]">New release</p>
-          <h1 className="mt-2 max-w-xl font-[family-name:var(--font-display)] text-6xl leading-[0.9] tracking-[0.04em] text-[var(--foreground)] sm:text-7xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[var(--brand)] sm:text-sm">New release</p>
+          <h1 className="mt-2 max-w-xl font-[family-name:var(--font-display)] text-4xl leading-[0.95] tracking-[0.04em] text-[var(--foreground)] sm:text-6xl lg:text-7xl">
             NEW
             <span className="block text-[#b5bcc5]">COLLECTION</span>
           </h1>
-          <p className="mt-4 max-w-xl text-base leading-7 text-[var(--muted)] sm:text-lg">
+          <p className="mt-3 max-w-xl text-sm leading-7 text-[var(--muted)] sm:mt-4 sm:text-base sm:leading-7 lg:text-lg">
             Made from 100% cotton, perfect for casual wear and will keep you cool during the hot summer months.
           </p>
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="mt-5 flex flex-col gap-3 sm:mt-6 sm:flex-row sm:flex-wrap sm:items-center">
             <AddToCartForm
               productId={FEATURED_PRODUCT.id}
               label="Buy now"
-              buttonClassName="cursor-pointer rounded-lg bg-[var(--brand)] px-5 py-3 text-sm font-semibold text-white hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-[var(--brand)] focus:ring-offset-2 focus:ring-offset-white"
+              buttonClassName="w-full cursor-pointer rounded-lg bg-[var(--brand)] px-5 py-3 text-sm font-semibold text-white hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-[var(--brand)] focus:ring-offset-2 focus:ring-offset-white sm:w-auto"
             />
             <Link
               href="/cart"
-              className="inline-flex items-center gap-2 rounded-lg border border-[var(--line)] bg-white px-5 py-3 text-sm font-semibold text-[var(--foreground)]"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--line)] bg-white px-5 py-3 text-sm font-semibold text-[var(--foreground)]"
             >
               <span aria-hidden="true">🛒</span>
               <span>View cart</span>
@@ -41,8 +44,8 @@ export default function CatalogPage() {
           </div>
         </div>
 
-        <div className="flex items-center justify-center rounded-[var(--radius-xl)] bg-[linear-gradient(145deg,#f1f4f7,#dde5ed)] p-6">
-          <div className="relative aspect-square w-full max-w-md overflow-hidden rounded-[1.4rem] bg-white shadow-lg">
+        <div className="flex items-center justify-center rounded-[var(--radius-xl)] bg-[linear-gradient(145deg,#f1f4f7,#dde5ed)] p-3 sm:p-6">
+          <div className="relative aspect-square w-full max-w-md overflow-hidden rounded-[1.2rem] bg-white shadow-lg sm:rounded-[1.4rem]">
             <Image
               src={FEATURED_PRODUCT.imageSrc}
               alt={FEATURED_PRODUCT.imageAlt}
