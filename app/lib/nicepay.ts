@@ -1,3 +1,5 @@
+import "server-only";
+
 export const NICEPAY_MERCHANT_PROFILE = {
   billing: {
     name: "Ilman Majid Abdul Qodir",
@@ -37,10 +39,11 @@ export const NICEPAY_MERCHANT_PROFILE = {
 } as const;
 
 export function resolveStoreUrls() {
-  const configuredBaseUrl = process.env.STORE_URL
+  const configuredBaseUrl = process.env.STORE_URL ?? "http://localhost:3000";
+  const normalizedBaseUrl = configuredBaseUrl.replace(/\/$/, "");
 
   return {
-    callBackUrl:`${configuredBaseUrl}/result`,
-    dbProcessUrl:`${configuredBaseUrl}/api/webhook`,
+    callBackUrl: `${normalizedBaseUrl}/result`,
+    dbProcessUrl: `${normalizedBaseUrl}/api/webhook`,
   };
 }

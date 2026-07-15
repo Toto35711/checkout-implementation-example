@@ -24,7 +24,7 @@ export type Cart = {
 
 export type CheckoutPayload = {
   merchantId: string;
-  reference: string;
+  orderReference: string;
   currency: "IDR";
   amount: number;
   items: Array<{
@@ -193,11 +193,11 @@ export function formatIdr(amount: number) {
 
 export function buildCheckoutPayload(lines: ReturnType<typeof getCartLines>): CheckoutPayload {
   const amount = lines.reduce((sum, line) => sum + line.lineTotal, 0);
-  const reference = `FURRCHASE-${Date.now()}`;
+  const orderReference = `FURRCHASE-${Date.now()}`;
 
   return {
     merchantId: "NICEPAY_FURRCHASE_DEMO",
-    reference,
+    orderReference,
     currency: "IDR",
     amount,
     items: lines.map((line) => ({

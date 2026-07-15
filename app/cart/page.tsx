@@ -1,10 +1,9 @@
 import { cookies } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
-import { updateCartQuantityAction } from "../actions";
+import { updateCartQuantityAction } from "./actions";
 import {
   CART_COOKIE_NAME,
-  buildCheckoutPayload,
   formatIdr,
   getCartLines,
   readCartFromCookie,
@@ -16,16 +15,12 @@ export default async function CartPage() {
   const cart = readCartFromCookie(cookieStore.get(CART_COOKIE_NAME)?.value);
   const lines = getCartLines(cart);
   const total = lines.reduce((sum, line) => sum + line.lineTotal, 0);
-  const payload = buildCheckoutPayload(lines);
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-6 py-10 lg:py-12">
       <header className="rounded-[var(--radius-2xl)] border border-[var(--line)] bg-[var(--background-elevated)] p-6 shadow-[var(--shadow-soft)] lg:p-8">
         <p className="text-sm font-semibold uppercase tracking-[0.22em] text-[var(--muted)]">Checkout cart</p>
         <h1 className="mt-2 text-3xl font-black tracking-tight text-[var(--foreground)] sm:text-4xl">Your cart</h1>
-        <p className="mt-3 max-w-2xl text-[var(--muted)]">
-          Furrchase keeps the cart server-side and shows the exact NICEPAY payload before checkout.
-        </p>
       </header>
 
       {lines.length === 0 ? (
@@ -96,7 +91,7 @@ export default async function CartPage() {
           </section>
 
           <section className="flex justify-end p-6">
-            <CheckoutForm payload={JSON.stringify(payload)} />
+            <CheckoutForm />
           </section>
         </>
       )}

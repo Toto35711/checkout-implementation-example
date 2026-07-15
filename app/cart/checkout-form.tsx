@@ -1,57 +1,34 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
+import { checkoutAction, type CheckoutActionState } from "./actions";
 
-type CheckoutFormProps = {
-  payload: string;
+const initialState: CheckoutActionState = {
+  error: null,
 };
 
-export function CheckoutForm({ payload }: CheckoutFormProps) {
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setIsSubmitting(true);
-    setError(null);
-
-    try {
-      const response = await fetch("/api/checkout", {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-        },
-        body: JSON.stringify({ payload }),
-      });
-
-      const result = await response.json();
-      if (!response.ok || !result?.ok) {
-        throw new Error(result?.error?.resultMsg || result?.message || "Checkout request failed");
-      }
-
-      if (result.redirectUrl) {
-        window.location.assign(result.redirectUrl);
-        return;
-      }
-
-      throw new Error("No redirect URL returned by NICEPAY");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Checkout request failed");
-      setIsSubmitting(false);
-    }
-  }
+function CheckoutButton() {
+  const { pending } = useFormStatus();
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col items-end gap-3">
-      <input type="hidden" name="payload" value={payload} />
-      {error ? <p className="text-sm text-[var(--danger)]">{error}</p> : null}
-      <button
-        type="submit"
-        disabled={isSubmitting}
-        className="cursor-pointer rounded-lg bg-[var(--brand)] px-5 py-3 text-sm font-semibold text-white transition hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-[var(--brand)] focus:ring-offset-2 focus:ring-offset-white disabled:cursor-not-allowed disabled:opacity-70"
-      >
-        {isSubmitting ? "Processing..." : "Checkout with NICEPAY"}
-      </button>
+    <button
+      type="submit"
+      disabled={pending}
+      className="cursor-pointer rounded-lg bg-[var(--brand)] px-5 py-3 text-sm font-semibold text-white transition hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-[var(--brand)] focus:ring-offset-2 focus:ring-offset-white disabled:cursor-not-allowed disabled:opacity-70"
+    >
+      {pending ? "Processing..." : "Checkout with NICEPAY"}
+    </button>
+  );
+}
+
+export function CheckoutForm() {
+  const [state, formAction] = useActionState(checkoutAction, initialState);
+
+  return (
+    <form action={formAction} className="flex flex-col items-end gap-3">
+      {state.error ? <p className="text-sm text-[var(--danger)]">{state.error}</p> : null}
+      <CheckoutButton />
     </form>
   );
 }
