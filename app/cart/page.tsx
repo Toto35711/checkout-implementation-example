@@ -21,6 +21,9 @@ export default async function CartPage() {
       <header className="rounded-[var(--radius-2xl)] border border-[var(--line)] bg-[var(--background-elevated)] p-6 shadow-[var(--shadow-soft)] lg:p-8">
         <p className="text-sm font-semibold uppercase tracking-[0.22em] text-[var(--muted)]">Checkout cart</p>
         <h1 className="mt-2 text-3xl font-black tracking-tight text-[var(--foreground)] sm:text-4xl">Your cart</h1>
+        <p className="mt-3 max-w-2xl text-[var(--muted)]">
+          Please review your order details before proceeding to checkout.
+        </p>
       </header>
 
       {lines.length === 0 ? (
