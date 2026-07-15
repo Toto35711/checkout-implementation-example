@@ -63,7 +63,9 @@ export async function updateCartQuantityAction(formData: FormData) {
   redirect("/cart");
 }
 
-export async function checkoutAction(_: CheckoutActionState, _formData: FormData): Promise<CheckoutActionState> {
+export async function checkoutAction(state: CheckoutActionState): Promise<CheckoutActionState> {
+  const previousError = state.error;
+
   const cookieStore = await cookies();
   const cart = readCartFromCookie(cookieStore.get(CART_COOKIE_NAME)?.value);
   const lines = getCartLines(cart);
@@ -79,7 +81,7 @@ export async function checkoutAction(_: CheckoutActionState, _formData: FormData
     checkoutResult = await createNicepayCheckoutResult(checkoutPayload);
   } catch (error) {
     console.error("NICEPAY checkout failed", error);
-    return { error: error instanceof Error ? error.message : "Checkout failed" };
+    return { error: error instanceof Error ? error.message : previousError ?? "Checkout failed" };
   }
 
   cookieStore.delete(CART_COOKIE_NAME);

@@ -18,7 +18,7 @@ export default async function CartPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-6 py-10 lg:py-12">
-      <header className="rounded-[var(--radius-2xl)] border border-[var(--line)] bg-[var(--background-elevated)] p-6 shadow-[var(--shadow-soft)] lg:p-8">
+      <header className="p-6 lg:p-8">
         <p className="text-sm font-semibold uppercase tracking-[0.22em] text-[var(--muted)]">Checkout cart</p>
         <h1 className="mt-2 text-3xl font-black tracking-tight text-[var(--foreground)] sm:text-4xl">Your cart</h1>
         <p className="mt-3 max-w-2xl text-[var(--muted)]">

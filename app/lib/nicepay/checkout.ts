@@ -2,7 +2,7 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 import type { CheckoutPayload } from "../demo-store";
-import { NICEPAY_MERCHANT_PROFILE, resolveStoreUrls } from "../nicepay";
+import { NICEPAY_SELLERS, resolveStoreUrls } from "./config";
 
 export type NicepayRegistrationResponse = {
   resultCd?: string;
@@ -59,6 +59,29 @@ function parseRegistrationResponse(responseText: string) {
   }
 }
 
+function normalizeCustomerFields(payload: CheckoutPayload) {
+  const billing = payload.customer.billingAddress;
+  const delivery = payload.customer.deliveryAddress;
+
+  return {
+    billingNm: payload.customer.name,
+    billingPhone: payload.customer.phone,
+    billingEmail: payload.customer.email,
+    billingAddr: billing.address,
+    billingCity: billing.city,
+    billingState: billing.state,
+    billingPostCd: billing.postCode,
+    billingCountry: billing.country,
+    deliveryNm: payload.customer.name,
+    deliveryPhone: payload.customer.phone,
+    deliveryAddr: delivery.address,
+    deliveryCity: delivery.city,
+    deliveryState: delivery.state,
+    deliveryPostCd: delivery.postCode,
+    deliveryCountry: delivery.country,
+  };
+}
+
 export async function createNicepayCheckoutResult(payload: CheckoutPayload): Promise<NicepayCheckoutResult> {
   const iMid = process.env.NICEPAY_IMID ?? "IONPAYTEST";
   const merchantKey = process.env.NICEPAY_MERCHANT_KEY;
@@ -72,6 +95,7 @@ export async function createNicepayCheckoutResult(payload: CheckoutPayload): Pro
   const referenceNo = payload.orderReference;
   const merchantToken = buildMerchantToken(timestamp, iMid, referenceNo, payload.amount, merchantKey);
   const { callBackUrl, dbProcessUrl } = resolveStoreUrls();
+  const customerFields = normalizeCustomerFields(payload);
 
   const registrationPayload = {
     timeStamp: timestamp,
@@ -83,26 +107,12 @@ export async function createNicepayCheckoutResult(payload: CheckoutPayload): Pro
     callBackUrl,
     dbProcessUrl,
     goodsNm: payload.items.map((item) => item.name).join(", ") || "Cart items",
-    billingNm: NICEPAY_MERCHANT_PROFILE.billing.name,
-    billingPhone: NICEPAY_MERCHANT_PROFILE.billing.phone,
-    billingEmail: NICEPAY_MERCHANT_PROFILE.billing.email,
-    billingAddr: NICEPAY_MERCHANT_PROFILE.billing.address,
-    billingCity: NICEPAY_MERCHANT_PROFILE.billing.city,
-    billingState: NICEPAY_MERCHANT_PROFILE.billing.state,
-    billingPostCd: NICEPAY_MERCHANT_PROFILE.billing.postCode,
-    billingCountry: NICEPAY_MERCHANT_PROFILE.billing.country,
-    deliveryNm: NICEPAY_MERCHANT_PROFILE.delivery.name,
-    deliveryPhone: NICEPAY_MERCHANT_PROFILE.delivery.phone,
-    deliveryAddr: NICEPAY_MERCHANT_PROFILE.delivery.address,
-    deliveryCity: NICEPAY_MERCHANT_PROFILE.delivery.city,
-    deliveryState: NICEPAY_MERCHANT_PROFILE.delivery.state,
-    deliveryPostCd: NICEPAY_MERCHANT_PROFILE.delivery.postCode,
-    deliveryCountry: NICEPAY_MERCHANT_PROFILE.delivery.country,
+    ...customerFields,
     description: `Order ${referenceNo}`,
     merchantToken,
     userIP: "127.0.0.1",
     cartData: buildCartData(payload),
-    sellers: JSON.stringify(NICEPAY_MERCHANT_PROFILE.sellers),
+    sellers: JSON.stringify(NICEPAY_SELLERS),
     mitraCd: "",
     msId: "",
     msFee: "",

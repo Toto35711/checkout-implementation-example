@@ -23,7 +23,6 @@ export type Cart = {
 };
 
 export type CheckoutPayload = {
-  merchantId: string;
   orderReference: string;
   currency: "IDR";
   amount: number;
@@ -38,9 +37,22 @@ export type CheckoutPayload = {
   customer: {
     name: string;
     email: string;
+    phone: string;
+    billingAddress: {
+      address: string;
+      city: string;
+      state: string;
+      postCode: string;
+      country: string;
+    };
+    deliveryAddress: {
+      address: string;
+      city: string;
+      state: string;
+      postCode: string;
+      country: string;
+    };
   };
-  returnUrl: string;
-  webhookUrl: string;
 };
 
 export const PRODUCTS: Product[] = [
@@ -193,10 +205,19 @@ export function formatIdr(amount: number) {
 
 export function buildCheckoutPayload(lines: ReturnType<typeof getCartLines>): CheckoutPayload {
   const amount = lines.reduce((sum, line) => sum + line.lineTotal, 0);
-  const orderReference = `FURRCHASE-${Date.now()}`;
+  const orderReference = `NICEPAY-SHOP-${Date.now()}`;
+  const customerName = "Demo Shopper";
+  const customerEmail = "shopper@example.com";
+  const customerPhone = "081234567890";
+  const customerAddress = {
+    address: "Jalan Demo No. 1",
+    city: "Jakarta",
+    state: "DKI Jakarta",
+    postCode: "10110",
+    country: "Indonesia",
+  };
 
   return {
-    merchantId: "NICEPAY_FURRCHASE_DEMO",
     orderReference,
     currency: "IDR",
     amount,
@@ -209,10 +230,11 @@ export function buildCheckoutPayload(lines: ReturnType<typeof getCartLines>): Ch
       imageSrc: line.product.imageSrc,
     })),
     customer: {
-      name: "Demo Shopper",
-      email: "shopper@example.com",
+      name: customerName,
+      email: customerEmail,
+      phone: customerPhone,
+      billingAddress: customerAddress,
+      deliveryAddress: customerAddress,
     },
-    returnUrl: "http://localhost:3000/result",
-    webhookUrl: "http://localhost:3000/api/webhook",
   };
 }

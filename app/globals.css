@@ -20,10 +20,7 @@
 }
 
 body {
-  background:
-    radial-gradient(circle at 10% 0%, #ffffff 0%, rgba(255, 255, 255, 0) 35%),
-    radial-gradient(circle at 90% 0%, #e9f3f8 0%, rgba(233, 243, 248, 0) 40%),
-    var(--background);
+  background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), sans-serif;
 }
