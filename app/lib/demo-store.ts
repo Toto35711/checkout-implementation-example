@@ -57,11 +57,11 @@ export type CheckoutPayload = {
 
 export const PRODUCTS: Product[] = [
   {
-    id: "nicy-featured-tee",
-    name: "Nicy Limited Tee",
+    id: "nicy-featured-t-shirt",
+    name: "Nicy Limited T-shirt",
     price: 80000,
     imageSrc: "https://demo.tototrapsilo.id/shirt/nice-y-shirt.png",
-    imageAlt: "Limited Nicy T-shirt with the cat mascot print",
+    imageAlt: "Limited Nicy T-shirt",
   },
   {
     id: "nicy-cap",
@@ -82,28 +82,28 @@ export const PRODUCTS: Product[] = [
     name: "Nicy Canvas Tote",
     price: 149000,
     imageSrc: "https://demo.tototrapsilo.id/tote-bag/nicy-tote-bag.png",
-    imageAlt: "Nicy tote bag with printed mascot",
+    imageAlt: "Nicy tote bag",
   },
     {
     id: "nicy-tee",
     name: "Nicy T-Shirt",
     price: 68000,
     imageSrc: "https://demo.tototrapsilo.id/shirt/nice-y-shirt.png",
-    imageAlt: "Nicy cat mascot printed on a T-shirt",
+    imageAlt: "Nicy T-shirt",
   },
   {
     id: "nicy-keychain",
     name: "Nicy Acrylic Keychain",
     price: 59000,
-    imageSrc: "https://demo.tototrapsilo.id/plushie/nicy-plushie.png",
-    imageAlt: "Nicy keychain closeup photo",
+    imageSrc: "https://demo.tototrapsilo.id/keychain/nicy-keychain.png",
+    imageAlt: "Nicy keychain",
   },
   {
-    id: "nicy-hoodie",
-    name: "Nicy Cozy Hoodie",
+    id: "nicy-double-sleeve",
+    name: "Nicy Double Sleeve",
     price: 289000,
     imageSrc: "https://demo.tototrapsilo.id/shirt/nicy-shirt.png",
-    imageAlt: "Nicy hoodie mockup with mascot print",
+    imageAlt: "Nicy double sleeve shirt",
   },
 ];
 
