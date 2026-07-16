@@ -57,11 +57,11 @@ export type CheckoutPayload = {
 
 export const PRODUCTS: Product[] = [
   {
-    id: "nicy-featured-t-shirt",
-    name: "Nicy Limited T-shirt",
-    price: 80000,
-    imageSrc: "https://demo.tototrapsilo.id/shirt/nice-y-shirt.png",
-    imageAlt: "Limited Nicy T-shirt",
+    id: "nicy-double-sleeve",
+    name: "Nicy Double Sleeve",
+    price: 289000,
+    imageSrc: "https://demo.tototrapsilo.id/shirt/nicy-shirt.png",
+    imageAlt: "Nicy double sleeve shirt",
   },
   {
     id: "nicy-cap",
@@ -84,12 +84,12 @@ export const PRODUCTS: Product[] = [
     imageSrc: "https://demo.tototrapsilo.id/tote-bag/nicy-tote-bag.png",
     imageAlt: "Nicy tote bag",
   },
-    {
-    id: "nicy-tee",
-    name: "Nicy T-Shirt",
-    price: 68000,
-    imageSrc: "https://demo.tototrapsilo.id/shirt/nice-y-shirt.png",
-    imageAlt: "Nicy T-shirt",
+  {
+    id: "nicy-double-sleeve",
+    name: "Nicy Double Sleeve",
+    price: 289000,
+    imageSrc: "https://demo.tototrapsilo.id/shirt/nicy-shirt.png",
+    imageAlt: "Nicy double sleeve shirt",
   },
   {
     id: "nicy-keychain",
@@ -99,11 +99,11 @@ export const PRODUCTS: Product[] = [
     imageAlt: "Nicy keychain",
   },
   {
-    id: "nicy-double-sleeve",
-    name: "Nicy Double Sleeve",
-    price: 289000,
-    imageSrc: "https://demo.tototrapsilo.id/shirt/nicy-shirt.png",
-    imageAlt: "Nicy double sleeve shirt",
+    id: "nicy-tee",
+    name: "Nicy T-Shirt",
+    price: 68000,
+    imageSrc: "https://demo.tototrapsilo.id/shirt/nice-y-shirt.png",
+    imageAlt: "Nicy T-shirt",
   },
 ];
 

@@ -26,7 +26,7 @@ export default function CatalogPage() {
             <span className="block text-[#b5bcc5]">COLLECTION</span>
           </h1>
           <p className="mt-3 max-w-xl text-sm leading-7 text-[var(--muted)] sm:mt-4 sm:text-base sm:leading-7 lg:text-lg">
-            Made from 100% cotton, perfect for casual wear and will keep you cool during the hot summer months.
+            Made from 100% cotton, perfect for casual wear.
           </p>
           <div className="mt-5 flex flex-col gap-3 sm:mt-6 sm:flex-row sm:flex-wrap sm:items-center">
             <AddToCartForm
@@ -44,8 +44,8 @@ export default function CatalogPage() {
           </div>
         </div>
 
-        <div className="flex items-center justify-center rounded-[var(--radius-xl)] bg-[linear-gradient(145deg,#f1f4f7,#dde5ed)] p-3 sm:p-6">
-          <div className="relative aspect-square w-full max-w-md overflow-hidden rounded-[1.2rem] bg-white shadow-lg sm:rounded-[1.4rem]">
+        <div className="flex items-center justify-center rounded-[var(--radius-xl)] p-3 sm:p-6">
+          <div className="relative aspect-square w-full max-w-md overflow-hidden rounded-[1.2rem] bg-white sm:rounded-[1.4rem]">
             <Image
               src={FEATURED_PRODUCT.imageSrc}
               alt={FEATURED_PRODUCT.imageAlt}
