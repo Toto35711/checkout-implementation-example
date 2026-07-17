@@ -54,7 +54,7 @@ export async function SiteShell({ children }: Readonly<{ children: ReactNode }>)
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[var(--muted)]">Learn</p>
             <ul className="mt-3 space-y-2 text-sm text-[var(--muted)]">
               <li><Link href="https://docs.nicepay.co.id/en" target="_blank">Docs</Link></li>
-              <li><Link href="https://docs.nicepay.co.id/en/nicepay-api-checkout" target="_blank">API Checkout</Link></li>
+              <li><Link href="https://docs.nicepay.co.id/en/nicepay-api-checkout" target="_blank">Checkout API</Link></li>
               <li><Link href="https://docs.nicepay.co.id/en/payment-page-customization" target="_blank">Checkout Customization</Link></li>
             </ul>
           </div>
