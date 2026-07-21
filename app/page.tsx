@@ -1,7 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
-import { AddToCartForm } from "./components/add-to-cart-form";
-import { formatIdr, PRODUCTS } from "./lib/demo-store";
+import { AddToCartForm } from "../components/ui/add-to-cart-form";
+import { formatIdr } from "../lib/demo-store";
+import { PRODUCTS } from "@/lib/data/products";
 
 const FEATURED_PRODUCT = PRODUCTS[0];
 const REGULAR_PRODUCTS = PRODUCTS.slice(1);

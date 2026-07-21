@@ -10,8 +10,8 @@ import {
   getCartLines,
   getProductById,
   readCartFromCookie,
-} from "../lib/demo-store";
-import { createNicepayCheckoutResult } from "../lib/nicepay/checkout";
+} from "../../lib/demo-store";
+import { createNicepayCheckoutResult } from "../../lib/nicepay/checkout";
 
 const ONE_WEEK_SECONDS = 60 * 60 * 24 * 7;
 
@@ -78,7 +78,7 @@ export async function checkoutAction(state: CheckoutActionState): Promise<Checko
 
   let checkoutResult;
   try {
-    checkoutResult = await createNicepayCheckoutResult(checkoutPayload);
+    checkoutResult = await createNicepayCheckoutResult(lines);
   } catch (error) {
     console.error("NICEPAY checkout failed", error);
     return { error: error instanceof Error ? error.message : previousError ?? "Checkout failed" };

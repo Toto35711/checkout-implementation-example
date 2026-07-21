@@ -1,8 +1,10 @@
 import "server-only";
 
 import { createHash } from "node:crypto";
-import type { CheckoutPayload } from "../demo-store";
-import { NICEPAY_SELLERS, resolveStoreUrls } from "./config";
+import { getCartLines, NICEPAY_SELLERS } from "../demo-store";
+import { CheckoutPayload } from "../types";
+import { buildCheckoutPayload } from "../payload";
+
 
 export type NicepayRegistrationResponse = {
   resultCd?: string;
@@ -59,74 +61,9 @@ function parseRegistrationResponse(responseText: string) {
   }
 }
 
-function normalizeCustomerFields(payload: CheckoutPayload) {
-  const billing = payload.customer.billingAddress;
-  const delivery = payload.customer.deliveryAddress;
-
-  return {
-    billingNm: payload.customer.name,
-    billingPhone: payload.customer.phone,
-    billingEmail: payload.customer.email,
-    billingAddr: billing.address,
-    billingCity: billing.city,
-    billingState: billing.state,
-    billingPostCd: billing.postCode,
-    billingCountry: billing.country,
-    deliveryNm: payload.customer.name,
-    deliveryPhone: payload.customer.phone,
-    deliveryAddr: delivery.address,
-    deliveryCity: delivery.city,
-    deliveryState: delivery.state,
-    deliveryPostCd: delivery.postCode,
-    deliveryCountry: delivery.country,
-  };
-}
-
-export async function createNicepayCheckoutResult(payload: CheckoutPayload): Promise<NicepayCheckoutResult> {
-  const iMid = process.env.NICEPAY_IMID ?? "IONPAYTEST";
-  const merchantKey = process.env.NICEPAY_MERCHANT_KEY;
-  if (!merchantKey) {
-    throw new Error("Missing NICEPAY_MERCHANT_KEY");
-  }
-
-  const registrationUrl =
-    process.env.NICEPAY_REGISTRATION_URL ?? "https://dev.nicepay.co.id/nicepay/redirect/v2/registration";
-  const timestamp = buildNicepayTimestamp();
-  const referenceNo = payload.orderReference;
-  const merchantToken = buildMerchantToken(timestamp, iMid, referenceNo, payload.amount, merchantKey);
-  const { callBackUrl, dbProcessUrl } = resolveStoreUrls();
-  const customerFields = normalizeCustomerFields(payload);
-
-  const registrationPayload = {
-    timeStamp: timestamp,
-    iMid,
-    payMethod: "00",
-    currency: payload.currency,
-    amt: String(payload.amount),
-    referenceNo,
-    callBackUrl,
-    dbProcessUrl,
-    goodsNm: payload.items.map((item) => item.name).join(", ") || "Cart items",
-    ...customerFields,
-    description: `Order ${referenceNo}`,
-    merchantToken,
-    userIP: "127.0.0.1",
-    cartData: buildCartData(payload),
-    sellers: JSON.stringify(NICEPAY_SELLERS),
-    mitraCd: "",
-    msId: "",
-    msFee: "",
-    msFeeType: "",
-    escrowCl: "",
-  };
-
-  console.log("NICEPAY registration request", {
-    url: registrationUrl,
-    referenceNo,
-    amount: payload.amount,
-  });
-
-  console.log("NICEPAY registration payload", registrationPayload);
+export async function createNicepayCheckoutResult(lines: ReturnType<typeof getCartLines>): Promise<NicepayCheckoutResult> {
+  const registrationUrl = process.env.NICEPAY_REGISTRATION_URL as string;
+  const registrationPayload = buildCheckoutPayload(lines);
 
   const response = await fetch(registrationUrl, {
     method: "POST",
@@ -139,8 +76,6 @@ export async function createNicepayCheckoutResult(payload: CheckoutPayload): Pro
   });
 
   const responseText = await response.text();
-  console.log("NICEPAY registration response", response.status, responseText);
-
   const registrationResponse = parseRegistrationResponse(responseText);
 
   if (!response.ok) {
@@ -166,7 +101,7 @@ export async function createNicepayCheckoutResult(payload: CheckoutPayload): Pro
 
   return {
     redirectUrl,
-    referenceNo,
+    referenceNo: registrationPayload.referenceNo,
     response: registrationResponse,
   };
 }

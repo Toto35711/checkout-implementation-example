@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
-import { CART_COOKIE_NAME, buildSignedCartCookie, getProductById, readCartFromCookie } from "./lib/demo-store";
+import { CART_COOKIE_NAME, buildSignedCartCookie, getProductById, readCartFromCookie } from "../lib/demo-store";
 
 const ONE_WEEK_SECONDS = 60 * 60 * 24 * 7;
 

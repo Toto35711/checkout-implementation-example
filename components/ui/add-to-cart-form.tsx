@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect } from "react";
 import { toast } from "sonner";
-import { addToCartAction } from "../actions";
+import { addToCartAction } from "../../app/actions";
 
 type AddToCartState = {
   success: boolean;
@@ -22,12 +22,12 @@ export function AddToCartForm({
   label,
   buttonClassName,
   formClassName,
-}: {
+}: Readonly<{
   productId: string;
   label: string;
   buttonClassName: string;
   formClassName?: string;
-}) {
+}>) {
   const [state, formAction, pending] = useActionState(submitAddToCart, initialState);
 
   useEffect(() => {

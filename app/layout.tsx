@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { Toaster } from "sonner";
 import "./globals.css";
-import { SiteShell } from "./components/site-shell";
 import Script from "next/script";
+import { Header } from "@/components/global/header";
+import { Footer } from "@/components/global/footer";
 
 export const metadata: Metadata = {
   title: "NICEPAY Shop | Demo Store",
-  description: "NICEPAY hosted checkout integration demo.",
+  description: "NICEPAY prebuilt checkout integration demo.",
 };
 
 const projectId = "xn5th41lkf";
@@ -28,7 +29,9 @@ export default function RootLayout({
             })(window, document, "clarity", "script", "${projectId}");
           `}
         </Script>
-        <SiteShell>{children}</SiteShell>
+        <Header />
+        {children}
+        <Footer />
         <Toaster richColors position="top-center" />
       </body>
     </html>

@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
-import { checkoutAction, type CheckoutActionState } from "./actions";
+import { checkoutAction, type CheckoutActionState } from "../../app/cart/actions";
 
 const initialState: CheckoutActionState = {
   error: null,

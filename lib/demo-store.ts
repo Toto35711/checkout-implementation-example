@@ -1,109 +1,26 @@
 import "server-only";
 
 import { createHmac } from "node:crypto";
+import { PRODUCTS } from "./data/products";
+import { Cart, CheckoutPayload } from "./types";
 
 export const CART_COOKIE_NAME = "furrchase_cart";
 const SIGNING_SECRET = process.env.CART_SIGNING_SECRET ?? "furrchase-demo-secret";
 
-export type Product = {
-  id: string;
-  name: string;
-  price: number;
-  imageSrc: string;
-  imageAlt: string;
-};
-
-export type CartItem = {
-  productId: string;
-  quantity: number;
-};
-
-export type Cart = {
-  items: CartItem[];
-};
-
-export type CheckoutPayload = {
-  orderReference: string;
-  currency: "IDR";
-  amount: number;
-  items: Array<{
-    id: string;
-    name: string;
-    qty: number;
-    unitPrice: number;
-    lineTotal: number;
-    imageSrc?: string;
-  }>;
-  customer: {
-    name: string;
-    email: string;
-    phone: string;
-    billingAddress: {
-      address: string;
-      city: string;
-      state: string;
-      postCode: string;
-      country: string;
-    };
-    deliveryAddress: {
-      address: string;
-      city: string;
-      state: string;
-      postCode: string;
-      country: string;
-    };
-  };
-};
-
-export const PRODUCTS: Product[] = [
+export const NICEPAY_SELLERS = [
   {
-    id: "nicy-double-sleeve",
-    name: "Nicy Double Sleeve",
-    price: 289000,
-    imageSrc: "https://demo.tototrapsilo.id/shirt/nicy-shirt.png",
-    imageAlt: "Nicy double sleeve shirt",
-  },
-  {
-    id: "nicy-cap",
-    name: "Nicy Everyday Cap",
-    price: 120000,
-    imageSrc: "https://demo.tototrapsilo.id/cap/nicy-cap.png",
-    imageAlt: "Nicy cap product image",
-  },
-  {
-    id: "nicy-plush",
-    name: "Nicy Plushie",
-    price: 125000,
-    imageSrc: "https://demo.tototrapsilo.id/plushie/nicy-plushie.png",
-    imageAlt: "Nicy cat plushie product photo",
-  },
-  {
-    id: "nicy-tote-bag",
-    name: "Nicy Canvas Tote",
-    price: 149000,
-    imageSrc: "https://demo.tototrapsilo.id/tote-bag/nicy-tote-bag.png",
-    imageAlt: "Nicy tote bag",
-  },
-  {
-    id: "nicy-double-sleeve",
-    name: "Nicy Double Sleeve",
-    price: 289000,
-    imageSrc: "https://demo.tototrapsilo.id/shirt/nicy-shirt.png",
-    imageAlt: "Nicy double sleeve shirt",
-  },
-  {
-    id: "nicy-keychain",
-    name: "Nicy Acrylic Keychain",
-    price: 59000,
-    imageSrc: "https://demo.tototrapsilo.id/keychain/nicy-keychain.png",
-    imageAlt: "Nicy keychain",
-  },
-  {
-    id: "nicy-tee",
-    name: "Nicy T-Shirt",
-    price: 68000,
-    imageSrc: "https://demo.tototrapsilo.id/shirt/nice-y-shirt.png",
-    imageAlt: "Nicy T-shirt",
+    sellersId: "SEL123",
+    sellersNm: "NICEPAY Shop",
+    sellersEmail: "shop@nicepay.co.id",
+    sellersAddress: {
+      sellerNm: "Nicy",
+      sellerLastNm: "NICEPAY Shop",
+      sellerAddr: "jalan berbangsa 1",
+      sellerCity: "Jakarta Barat",
+      sellerPostCd: "12344",
+      sellerPhone: "08123456789",
+      sellerCountry: "ID",
+    },
   },
 ];
 
