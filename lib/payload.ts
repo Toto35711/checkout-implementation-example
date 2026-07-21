@@ -1,9 +1,9 @@
 import { SELLERS } from "./data/sellers";
 import { CUSTOMER } from "./data/customer";
-import { getCartLines } from "./demo-store";
 import { NicepayRegistrationPayload } from "./types";
 import { createHash } from "crypto";
 import { resolveStoreUrls } from "@/config/config";
+import { getCartLines } from "./cart";
 
 function buildNicepayTimestamp(date = new Date()) {
   return date

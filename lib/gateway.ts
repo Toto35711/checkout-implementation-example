@@ -1,46 +1,7 @@
 import "server-only";
-
-import { createHash } from "node:crypto";
-import { getCartLines, NICEPAY_SELLERS } from "../demo-store";
-import { CheckoutPayload } from "../types";
-import { buildCheckoutPayload } from "../payload";
-
-
-export type NicepayRegistrationResponse = {
-  resultCd?: string;
-  resultMsg?: string;
-  tXid?: string;
-  paymentURL?: string;
-  redirectUrl?: string;
-  url?: string;
-};
-
-export type NicepayCheckoutResult = {
-  redirectUrl: string;
-  referenceNo: string;
-  response: NicepayRegistrationResponse;
-};
-
-function buildNicepayTimestamp(date = new Date()) {
-  return date.toISOString().replace(/[-:T.]/g, "").slice(0, 14);
-}
-
-function buildMerchantToken(timestamp: string, iMid: string, referenceNo: string, amount: number, merchantKey: string) {
-  return createHash("sha256").update(`${timestamp}${iMid}${referenceNo}${amount}${merchantKey}`).digest("hex");
-}
-
-function buildCartData(payload: CheckoutPayload) {
-  return JSON.stringify({
-    count: String(payload.items.length),
-    item: payload.items.map((item) => ({
-      img_url: item.imageSrc ?? "",
-      goods_name: item.name,
-      goods_detail: item.name,
-      goods_amt: String(item.unitPrice),
-      goods_quantity: String(item.qty),
-    })),
-  });
-}
+import { buildCheckoutPayload } from "./payload";
+import { NicepayRegistrationResponse, NicepayCheckoutResult } from "./types";
+import { getCartLines } from "./cart";
 
 function normalizeRedirectUrl(response: NicepayRegistrationResponse) {
   const paymentUrl = response.paymentURL;

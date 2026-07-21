@@ -2,27 +2,10 @@ import "server-only";
 
 import { createHmac } from "node:crypto";
 import { PRODUCTS } from "./data/products";
-import { Cart, CheckoutPayload } from "./types";
+import { Cart } from "./types";
 
-export const CART_COOKIE_NAME = "furrchase_cart";
-const SIGNING_SECRET = process.env.CART_SIGNING_SECRET ?? "furrchase-demo-secret";
-
-export const NICEPAY_SELLERS = [
-  {
-    sellersId: "SEL123",
-    sellersNm: "NICEPAY Shop",
-    sellersEmail: "shop@nicepay.co.id",
-    sellersAddress: {
-      sellerNm: "Nicy",
-      sellerLastNm: "NICEPAY Shop",
-      sellerAddr: "jalan berbangsa 1",
-      sellerCity: "Jakarta Barat",
-      sellerPostCd: "12344",
-      sellerPhone: "08123456789",
-      sellerCountry: "ID",
-    },
-  },
-];
+export const CART_COOKIE_NAME = "nicepay_shop_cart";
+const SIGNING_SECRET = process.env.CART_SIGNING_SECRET ?? "nicepay-shop-secret";
 
 export function getProductById(productId: string) {
   return PRODUCTS.find((product) => product.id === productId);
@@ -118,40 +101,4 @@ export function formatIdr(amount: number) {
     currency: "IDR",
     maximumFractionDigits: 0,
   }).format(amount);
-}
-
-export function buildCheckoutPayload(lines: ReturnType<typeof getCartLines>): CheckoutPayload {
-  const amount = lines.reduce((sum, line) => sum + line.lineTotal, 0);
-  const orderReference = `NICEPAY-SHOP-${Date.now()}`;
-  const customerName = "Demo Shopper";
-  const customerEmail = "shopper@example.com";
-  const customerPhone = "081234567890";
-  const customerAddress = {
-    address: "Jalan Demo No. 1",
-    city: "Jakarta",
-    state: "DKI Jakarta",
-    postCode: "10110",
-    country: "Indonesia",
-  };
-
-  return {
-    orderReference,
-    currency: "IDR",
-    amount,
-    items: lines.map((line) => ({
-      id: line.product.id,
-      name: line.product.name,
-      qty: line.quantity,
-      unitPrice: line.product.price,
-      lineTotal: line.lineTotal,
-      imageSrc: line.product.imageSrc,
-    })),
-    customer: {
-      name: customerName,
-      email: customerEmail,
-      phone: customerPhone,
-      billingAddress: customerAddress,
-      deliveryAddress: customerAddress,
-    },
-  };
 }

@@ -7,8 +7,8 @@ import {
   formatIdr,
   getCartLines,
   readCartFromCookie,
-} from "../../lib/demo-store";
-import { CheckoutForm } from "../../components/ui/checkout-form";
+} from "@/lib/cart";
+import { CheckoutForm } from "@/components/ui/checkout-form";
 
 export default async function CartPage() {
   const cookieStore = await cookies();

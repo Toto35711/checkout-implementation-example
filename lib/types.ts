@@ -86,3 +86,18 @@ export type NicepayRegistrationPayload = {
   msFeeType: string;
   escrowCl: string;
 };
+
+export type NicepayRegistrationResponse = {
+  resultCd?: string;
+  resultMsg?: string;
+  tXid?: string;
+  paymentURL?: string;
+  redirectUrl?: string;
+  url?: string;
+};
+
+export type NicepayCheckoutResult = {
+  redirectUrl: string;
+  referenceNo: string;
+  response: NicepayRegistrationResponse;
+};

@@ -1,6 +1,6 @@
+import { readCartFromCookie, CART_COOKIE_NAME } from "@/lib/cart";
 import { cookies } from "next/headers";
 import Link from "next/link";
-import { readCartFromCookie, CART_COOKIE_NAME } from "@/lib/demo-store";
 
 export async function Header() {
   const cookieStore = await cookies();

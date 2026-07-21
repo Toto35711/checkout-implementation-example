@@ -3,15 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import {
-  CART_COOKIE_NAME,
-  buildCheckoutPayload,
-  buildSignedCartCookie,
-  getCartLines,
-  getProductById,
-  readCartFromCookie,
-} from "../../lib/demo-store";
-import { createNicepayCheckoutResult } from "../../lib/nicepay/checkout";
+import { createNicepayCheckoutResult } from "@/lib/gateway";
+import { getProductById, readCartFromCookie, CART_COOKIE_NAME, buildSignedCartCookie, getCartLines } from "@/lib/cart";
 
 const ONE_WEEK_SECONDS = 60 * 60 * 24 * 7;
 
@@ -73,8 +66,6 @@ export async function checkoutAction(state: CheckoutActionState): Promise<Checko
   if (lines.length === 0) {
     return { error: "Your cart is empty." };
   }
-
-  const checkoutPayload = buildCheckoutPayload(lines);
 
   let checkoutResult;
   try {
