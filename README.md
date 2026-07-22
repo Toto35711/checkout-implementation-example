@@ -140,10 +140,8 @@ Open:
 
 ## API Endpoints
 
-- `GET /api/webhook`
-	- Health/help response indicating expected POST JSON payload.
 - `POST /api/webhook`
-	- Receives NICEPAY async event payload.
+	- Receives NICEPAY notification.
 - `GET /api/result`
 	- Renders HTML payment result view from query params.
 - `POST /api/result`

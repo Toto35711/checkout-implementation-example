@@ -50,21 +50,6 @@ export type Seller = {
   };
 };
 
-export type CheckoutPayload = {
-  orderReference: string;
-  currency: "IDR";
-  amount: number;
-  items: Array<{
-    id: string;
-    name: string;
-    qty: number;
-    unitPrice: number;
-    lineTotal: number;
-    imageSrc?: string;
-  }>;
-  customer: Customer;
-};
-
 export type NicepayRegistrationPayload = {
   timeStamp: string;
   iMid: string;

@@ -50,6 +50,14 @@ export function Footer() {
                 Checkout Customization
               </Link>
             </li>
+            <li>
+              <Link
+                href="https://github.com/Toto35711/checkout-implementation-example"
+                target="_blank"
+              >
+                Github
+              </Link>
+            </li>
           </ul>
         </div>
       </div>

@@ -3,6 +3,8 @@ import { buildCheckoutPayload } from "./payload";
 import { NicepayRegistrationResponse, NicepayCheckoutResult } from "./types";
 import { getCartLines } from "./cart";
 
+const registrationUrl = process.env.NICEPAY_REGISTRATION_URL as string;
+
 function normalizeRedirectUrl(response: NicepayRegistrationResponse) {
   const paymentUrl = response.paymentURL;
   const tXid = response.tXid;
@@ -22,8 +24,7 @@ function parseRegistrationResponse(responseText: string) {
   }
 }
 
-export async function createNicepayCheckoutResult(lines: ReturnType<typeof getCartLines>): Promise<NicepayCheckoutResult> {
-  const registrationUrl = process.env.NICEPAY_REGISTRATION_URL as string;
+export async function registerNicepayTransaction(lines: ReturnType<typeof getCartLines>): Promise<NicepayCheckoutResult> {
   const registrationPayload = buildCheckoutPayload(lines);
 
   const response = await fetch(registrationUrl, {

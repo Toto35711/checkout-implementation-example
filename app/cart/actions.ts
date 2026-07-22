@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { createNicepayCheckoutResult } from "@/lib/gateway";
+import { registerNicepayTransaction } from "@/lib/gateway";
 import { getProductById, readCartFromCookie, CART_COOKIE_NAME, buildSignedCartCookie, getCartLines } from "@/lib/cart";
 
 const ONE_WEEK_SECONDS = 60 * 60 * 24 * 7;
@@ -69,7 +69,7 @@ export async function checkoutAction(state: CheckoutActionState): Promise<Checko
 
   let checkoutResult;
   try {
-    checkoutResult = await createNicepayCheckoutResult(lines);
+    checkoutResult = await registerNicepayTransaction(lines);
   } catch (error) {
     console.error("NICEPAY checkout failed", error);
     return { error: error instanceof Error ? error.message : previousError ?? "Checkout failed" };

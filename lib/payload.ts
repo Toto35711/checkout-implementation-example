@@ -5,6 +5,9 @@ import { createHash } from "crypto";
 import { resolveStoreUrls } from "@/config/config";
 import { getCartLines } from "./cart";
 
+const iMid = process.env.NICEPAY_IMID as string;
+const merchantKey = process.env.NICEPAY_MERCHANT_KEY as string;
+
 function buildNicepayTimestamp(date = new Date()) {
   return date
     .toISOString()
@@ -60,20 +63,6 @@ function buildCustomerAndDeliveryData() {
 export function buildCheckoutPayload(
   lines: ReturnType<typeof getCartLines>,
 ): NicepayRegistrationPayload {
-  const iMid = process.env.NICEPAY_IMID;
-  const merchantKey = process.env.NICEPAY_MERCHANT_KEY;
-  const registrationUrl = process.env.NICEPAY_REGISTRATION_URL;
-
-  if (!iMid) {
-    throw new Error("Missing NICEPAY_IMID");
-  }
-  if (!merchantKey) {
-    throw new Error("Missing NICEPAY_MERCHANT_KEY");
-  }
-  if (!registrationUrl) {
-    throw new Error("Missing NICEPAY_REGISTRATION_URL");
-  }
-
   const timestamp = buildNicepayTimestamp();
   const amount = lines.reduce((sum, line) => sum + line.lineTotal, 0);
   const referenceNo = `NICEPAY-SHOP-${Date.now()}`;
