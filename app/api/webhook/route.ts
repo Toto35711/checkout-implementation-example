@@ -1,17 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 
-export async function GET() {
-  return NextResponse.json(
-    {
-      ok: true,
-      message: "This webhook endpoint expects a POST request with a JSON payload.",
-    },
-    { status: 200 }
-  );
-}
-
 export async function POST(request: NextRequest) {
   let eventPayload: Record<string, unknown>;
+  console.log("NICEPAY notification request received", request);
+  console.log("NICEPAY notification request body received", request.body);
 
   try {
     eventPayload = (await request.json()) as Record<string, unknown>;
