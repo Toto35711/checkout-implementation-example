@@ -5,7 +5,7 @@ export function resolveStoreUrls() {
   const normalizedBaseUrl = configuredBaseUrl.replace(/\/$/, "");
 
   return {
-    callBackUrl: `${normalizedBaseUrl}/result`,
+    callBackUrl: `${normalizedBaseUrl}/checkout-return`,
     dbProcessUrl: `${normalizedBaseUrl}/api/webhook`,
   };
 }
