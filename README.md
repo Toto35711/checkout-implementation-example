@@ -2,6 +2,10 @@
 
 NICEPAY Shop is a demo storefront that showcases a complete checkout flow with NICEPAY on top of modern Next.js App Router patterns.
 
+## High-level Flow
+
+![High-level flow diagram](docs/high-level-flow.png)
+
 ## Why We Chose Next.js
 
 We chose Next.js (App Router) for this project because it fits transactional web apps that need server-driven logic and a clean full-stack workflow:
@@ -30,32 +34,49 @@ Current stack in this repo:
 
 ```text
 app/
-	actions.ts                     # Add-to-cart server action
-	page.tsx                       # Catalog page
-	layout.tsx                     # Root layout
-	globals.css                    # Global styles
+  actions.ts                  # Add-to-cart server action
+  page.tsx                    # Catalog page
+  layout.tsx                  # Root layout
+  globals.css                 # Global styles
 
-	cart/
-		page.tsx                     # Cart page
-		actions.ts                   # Cart updates + checkout action
-		checkout-form.tsx            # Checkout UI/form trigger
+  cart/
+    page.tsx                  # Cart / checkout summary page
+    actions.ts                # Cart quantity + checkout actions
 
-	api/
-		result/route.ts              # Callback bridge + result renderer
-		webhook/route.ts             # Async payment webhook endpoint
+  api/
+    result/route.ts           # Payment result callback bridge
+    webhook/route.ts          # Webhook endpoint
 
-	components/
-		add-to-cart-form.tsx         # Product add-to-cart form
-		site-shell.tsx               # Shared page shell
+  result/
+    page.tsx                  # Result page rendered after callback
 
-	lib/
-		demo-store.ts                # Product, cart, and payload helpers
-		nicepay/
-			config.ts                  # Seller data + callback/webhook URL resolver
-			checkout.ts                # NICEPAY registration request + redirect parsing
+components/
+  global/
+    header.tsx               # Shared page header
+    footer.tsx               # Shared footer
+  ui/
+    add-to-cart-form.tsx     # Product add-to-cart form
+    checkout-form.tsx        # Checkout trigger UI
 
-	result/
-		page.tsx                     # Result page route
+config/
+  config.ts                  # Environment/config helpers
+
+lib/
+  cart.ts                    # Cart cookie + formatting helpers
+  gateway.ts                 # NICEPAY gateway/client helpers
+  payload.ts                 # Payload builders
+  types.ts                   # Shared TypeScript types
+  data/
+    customer.ts              # Demo customer data
+    products.ts              # Demo product catalog
+    sellers.ts               # Demo seller data
+
+public/
+  cap/
+  keychain/
+  plushie/
+  shirt/
+  tote-bag/
 ```
 
 ## NICEPAY Integration Notes

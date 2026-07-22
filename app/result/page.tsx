@@ -107,7 +107,7 @@ export default async function ResultPage({
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-6 py-14">
       <section className="rounded-[var(--radius-xl)] border border-[var(--line)] bg-[var(--background-elevated)] p-6 shadow-[var(--shadow-soft)]">
-        <p className="text-sm font-semibold tracking-[0.2em] text-[var(--muted)]">FURRCHASE RESULT</p>
+        <p className="text-sm font-semibold tracking-[0.2em] text-[var(--muted)]">PAYMENT RESULT</p>
         <h1 className={`mt-2 text-3xl font-bold ${ui.tone}`}>{ui.title}</h1>
         <p className="mt-2 text-[var(--muted)]">{ui.detail}</p>
       </section>
