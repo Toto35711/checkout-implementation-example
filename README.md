@@ -125,4 +125,16 @@ NICEPAY redirects the shopper here after payment. The route transparently forwar
 Receives the asynchronous `POST` notification from NICEPAY confirming payment completion. Extend this handler to update your database or trigger fulfillment.
 
 ## FAQ
+### Why call inquiry status API in the result page?
+Because we should not trust the query params. We should call inquiry status API to NICEPAY to decide the status shown to the users.
+
 ### Why choosing Next.js for the demo?
+We chose Next.js for this demo for two primary reasons:
+
+1.  **It is a full-stack framework.** Next.js allows us to build both the client-side user interface and the server-side logic (e.g., webhook API) within a single project. This makes it significantly easier to demonstrate the complete, end-to-end flow of a web application (from the user's first click to the final server-to-server webhook notification) without the complexity of managing separate frontend and backend codebases.
+
+2.  **It is one of the most popular and widely adopted web frameworks.** According to the Stack Overflow Developer Survey of 2025, Next.js is one of the most used web frameworks by professional developers.
+
+    > Stack Overflow. (2025). *2025 Developer Survey*. [https://survey.stackoverflow.co/2025/](https://survey.stackoverflow.co/2023/)
+
+3.  **It is a primary target for AI-native development.** The modern software development landscape is increasingly influenced by AI and Large Language Models (LLMs) for code generation. Next.js, has become a de facto standard for many of these tools. Leading AI code generation platforms and agentic coding frameworks often default to or provide first-class support for Next.js.
