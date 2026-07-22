@@ -21,23 +21,10 @@ Current stack in this repo:
 
 ## Project Goals
 
-- Demonstrate a realistic checkout registration call to NICEPAY.
-- Redirect users to gateway payment page.
-- Receive browser callback result payload.
-- Receive asynchronous webhook payload as payment source of truth.
+- Demonstrate a prebuilt checkout registration call to NICEPAY.
+- Redirect users to NICEPAY prebuilt checkout page.
+- Receive asynchronous webhook notification.
 - Keep the implementation straightforward for learning and extension.
-
-## High-Level Architecture
-
-```mermaid
-flowchart LR
-	A[Catalog and Cart UI] --> B[Server Action: checkoutAction]
-	B --> C[NICEPAY Registration API]
-	C --> D[Redirect URL from NICEPAY]
-	D --> E[Customer pays on gateway page]
-	E --> F[/result callback endpoint]
-	C --> G[/api/webhook async confirmation]
-```
 
 ## Project Structure
 
