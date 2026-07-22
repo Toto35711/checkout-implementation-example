@@ -1,174 +1,128 @@
 # NICEPAY Shop
 
-NICEPAY Shop is a demo storefront that showcases a complete checkout flow with NICEPAY on top of modern Next.js App Router patterns.
+NICEPAY Shop is a demo Next.js storefront that shows how to integrate a web app with NICEPAY's prebuilt hosted checkout page. Browse products, manage a cart, and complete a payment. All without building a custom payment UI.
 
 ## High-level Flow
 
 ![High-level flow diagram](docs/high-level-flow.png)
 
-## Why We Chose Next.js
+1. Shopper adds items to cart (stored in a signed HTTP-only cookie).
+2. On checkout, the server calls NICEPAY's **Registration API** and receives a `paymentURL`.
+3. Shopper is redirected to NICEPAY's hosted checkout page and completes payment there.
+4. NICEPAY redirects the shopper back to `/checkout-return`, which forwards query params to `/result`.
+5. NICEPAY sends an asynchronous **webhook** (`POST /api/webhook`) to confirm the transaction.
+6. The result page calls NICEPAY's **Inquiry Status API** to verify and display the outcome.
 
-We chose Next.js (App Router) for this project because it fits transactional web apps that need server-driven logic and a clean full-stack workflow:
+## Getting Started
 
-- Server Actions let us keep sensitive checkout/cart mutations on the server.
-- Route Handlers make payment callback and webhook endpoints simple to implement.
-- React Server Components help reduce client-side bundle size for catalog/cart pages.
-- First-class TypeScript support improves reliability for payment payload modeling.
-- One framework handles UI, API routes, and deployment ergonomics.
+### Prerequisites
 
-Current stack in this repo:
+- Node.js 20+
+- A NICEPAY merchant account (iMID + merchant key) or you can just use our testing iMID and its merchant key.
 
-- Next.js `16.2.10`
-- React `19.2.4`
-- TypeScript `5`
-- Tailwind CSS `4`
+### Environment Variables
 
-## Project Goals
+Create a `.env.local` file in the project root:
 
-- Demonstrate a prebuilt checkout registration call to NICEPAY.
-- Redirect users to NICEPAY prebuilt checkout page.
-- Receive asynchronous webhook notification.
-- Keep the implementation straightforward for learning and extension.
-
-## Project Structure
-
-```text
-app/
-  actions.ts                  # Add-to-cart server action
-  page.tsx                    # Catalog page
-  layout.tsx                  # Root layout
-  globals.css                 # Global styles
-
-  cart/
-    page.tsx                  # Cart / checkout summary page
-    actions.ts                # Cart quantity + checkout actions
-
-  api/
-    result/route.ts           # Payment result callback bridge
-    webhook/route.ts          # Webhook endpoint
-
-  result/
-    page.tsx                  # Result page rendered after callback
-
-components/
-  global/
-    header.tsx               # Shared page header
-    footer.tsx               # Shared footer
-  ui/
-    add-to-cart-form.tsx     # Product add-to-cart form
-    checkout-form.tsx        # Checkout trigger UI
-
-config/
-  config.ts                  # Environment/config helpers
-
-lib/
-  cart.ts                    # Cart cookie + formatting helpers
-  gateway.ts                 # NICEPAY gateway/client helpers
-  payload.ts                 # Payload builders
-  types.ts                   # Shared TypeScript types
-  data/
-    customer.ts              # Demo customer data
-    products.ts              # Demo product catalog
-    sellers.ts               # Demo seller data
-
-public/
-  cap/
-  keychain/
-  plushie/
-  shirt/
-  tote-bag/
-```
-
-## NICEPAY Integration Notes
-
-### Checkout Registration
-
-File: `app/lib/nicepay/checkout.ts`
-
-- Builds a registration payload from cart/customer data.
-- Generates `merchantToken` as SHA-256 of:
-
-$$
-	ext{timestamp} + \text{iMid} + \text{referenceNo} + \text{amount} + \text{merchantKey}
-$$
-
-- Sends `POST` to registration URL (default dev endpoint):
-	- `https://dev.nicepay.co.id/nicepay/redirect/v2/registration`
-- Validates success condition:
-	- HTTP `2xx`
-	- JSON response parse succeeds
-	- `resultCd === "0000"`
-- Resolves redirect URL using `paymentURL + tXid` or fallback fields.
-
-### Callback vs Webhook
-
-- Browser callback URL (`callBackUrl`) points to `/result`.
-	- Used for user-facing payment result display.
-- Webhook URL (`dbProcessUrl`) points to `/api/webhook`.
-	- Intended as system-to-system asynchronous confirmation.
-	- In production, this endpoint should be the source of truth for paid status.
-
-### Current Webhook State
-
-File: `app/api/webhook/route.ts`
-
-- Accepts JSON payload and logs normalized event fields.
-- Signature validation is currently a placeholder and should be implemented before production rollout.
-
-## Environment Variables
-
-Create a `.env.local` file with these values:
-
-```bash
-NICEPAY_IMID=IONPAYTEST
-NICEPAY_MERCHANT_KEY=your_merchant_key
-NICEPAY_REGISTRATION_URL=https://dev.nicepay.co.id/nicepay/redirect/v2/registration
+```env
+# Your store's public URL (used for webhook and the redirect page)
 STORE_URL=http://localhost:3000
+
+# NICEPAY credentials
+NICEPAY_IMID=your_merchant_imid
+NICEPAY_MERCHANT_KEY=your_merchant_key
+NICEPAY_BASE_URL=https://dev.nicepay.co.id
 ```
 
-Notes:
-
-- `NICEPAY_MERCHANT_KEY` is required.
-- `STORE_URL` is used to build callback and webhook URLs.
-- Switch `NICEPAY_REGISTRATION_URL` to production endpoint when going live.
-
-## Local Development
-
-Install dependencies and run the app:
+### Running Locally
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open:
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-- `http://localhost:3000` for storefront
-- `http://localhost:3000/cart` for cart and checkout
+> **Webhook note:** NICEPAY cannot reach `localhost`. Use a tunnel (e.g. [ngrok](https://ngrok.com) or [CLoudflared Tunnel](https://developers.cloudflare.com/tunnel/) and set `STORE_URL` to the tunnel URL so the webhook and redirect callbacks work end-to-end.
 
-## API Endpoints
+## Project Structure
 
-- `POST /api/webhook`
-	- Receives NICEPAY notification.
-- `GET /api/result`
-	- Renders HTML payment result view from query params.
-- `POST /api/result`
-	- Accepts form callback then redirects to `/result` with query params.
+```text
+.
+├── app/                            # Next.js App Router
+│   ├── layout.tsx                  # Root layout (fonts, global providers)
+│   ├── globals.css                 # Global Tailwind CSS entry point
+│   ├── page.tsx                    # Product catalog page (/)
+│   ├── actions.ts                  # Server action: add item to cart
+│   │
+│   ├── cart/
+│   │   ├── page.tsx                # Cart & checkout summary page (/cart)
+│   │   └── actions.ts             # Server actions: update quantity, initiate checkout
+│   │
+│   ├── checkout-return/
+│   │   └── route.ts               # Route handler: bridges NICEPAY redirect back to /result
+│   │
+│   ├── result/
+│   │   └── page.tsx               # Payment result page — verifies status via NICEPAY API
+│   │
+│   └── api/
+│       └── webhook/
+│           └── route.ts           # Webhook endpoint: receives async NICEPAY notifications
+│
+├── components/
+│   ├── global/
+│   │   ├── header.tsx             # Sitewide header with cart item count
+│   │   └── footer.tsx             # Sitewide footer
+│   └── ui/
+│       ├── add-to-cart-form.tsx   # Per-product add-to-cart form (client component)
+│       └── checkout-form.tsx      # Checkout button with error state (client component)
+│
+├── config/
+│   └── config.ts                  # Resolves STORE_URL into callBackUrl / dbProcessUrl
+│
+├── lib/
+│   ├── cart.ts                    # Cart read/write helpers (signed cookie, HMAC)
+│   ├── gateway.ts                 # NICEPAY API client (registration + status inquiry)
+│   ├── payload.ts                 # Builds the JSON payload for NICEPAY registration
+│   ├── types.ts                   # Shared TypeScript types and interfaces
+│   └── data/
+│       ├── customer.ts            # Hardcoded demo customer used in checkout payload
+│       ├── products.ts            # Demo product catalog (name, price, images)
+│       └── sellers.ts             # Demo seller/merchant info
+│
+├── public/                        # Static product images
+│   ├── cap/
+│   ├── keychain/
+│   ├── plushie/
+│   ├── shirt/
+│   └── tote-bag/
+│
+├── docs/
+│   └── high-level-flow.png        # Payment flow diagram
+│
+├── next.config.ts                 # Next.js configuration
+├── tsconfig.json                  # TypeScript configuration
+└── eslint.config.mjs              # ESLint configuration
+```
 
-## NICEPAY Docs References
+## Key Modules
 
-- NICEPAY Developer Guide: https://docs.nicepay.co.id/
-- NICEPAY Main Site: https://nicepay.co.id/
-- Registration endpoint used in this repo (dev):
-	- https://dev.nicepay.co.id/nicepay/redirect/v2/registration
+### `lib/gateway.ts`
+Handles all communication with NICEPAY:
+- `registerNicepayTransaction(lines)` — POSTs to `/redirect/v2/registration` and returns the hosted checkout URL.
+- `getTransactionStatus(...)` — POSTs to `/direct/v2/inquiry` to fetch the final transaction state.
 
-Always verify required fields, signature/encryption requirements, and callback/webhook contract against the latest NICEPAY docs for your account and environment.
+### `lib/cart.ts`
+Manages the shopping cart stored in an HTTP-only, HMAC-signed cookie. Prevents client-side tampering without requiring a database.
 
-## Production Readiness Checklist
+### `lib/payload.ts`
+Constructs the exact JSON structure required by NICEPAY's registration endpoint, including line items, customer details, and callback URLs.
 
-- Implement webhook signature verification.
-- Persist orders and payment states in a database.
-- Make webhook idempotent (safe to retry).
-- Add observability (structured logs + alerting).
-- Store secrets in a secure runtime secret manager.
-- Add integration tests for checkout registration and callback parsing.
+### `app/checkout-return/route.ts`
+NICEPAY redirects the shopper here after payment. The route transparently forwards all query parameters (or form-encoded POST body) to `/result` so the result page can verify the transaction.
+
+### `app/api/webhook/route.ts`
+Receives the asynchronous `POST` notification from NICEPAY confirming payment completion. Extend this handler to update your database or trigger fulfillment.
+
+## FAQ
+### Why choosing Next.js for the demo?
