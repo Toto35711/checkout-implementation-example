@@ -134,34 +134,6 @@ export default async function ResultPage({
             <p className="text-sm text-[var(--muted)]">Status</p>
             <p className="text-lg font-semibold text-[var(--foreground)]">{verified.status}</p>
           </div>
-          <div>
-            <p className="text-sm text-[var(--muted)]">Gateway message</p>
-            <p className="text-[var(--foreground)]">{verified.message}</p>
-          </div>
-          <div>
-            <p className="text-sm text-[var(--muted)]">Transaction time</p>
-            <p className="text-[var(--foreground)]">
-              {verified.transactionDate && verified.transactionTime
-                ? `${verified.transactionDate} ${verified.transactionTime}`
-                : "—"}
-            </p>
-          </div>
-          <div>
-            <p className="text-sm text-[var(--muted)]">Description</p>
-            <p className="text-[var(--foreground)]">{verified.description ?? "—"}</p>
-          </div>
-          <div>
-            <p className="text-sm text-[var(--muted)]">Customer</p>
-            <p className="text-[var(--foreground)]">{verified.billingName ?? "—"}</p>
-          </div>
-          <div>
-            <p className="text-sm text-[var(--muted)]">Items</p>
-            <p className="text-[var(--foreground)]">{verified.goodsName ?? "—"}</p>
-          </div>
-          <div>
-            <p className="text-sm text-[var(--muted)]">Bank / account</p>
-            <p className="text-[var(--foreground)]">{verified.bankCode && verified.accountNo ? `${verified.bankCode} • ${verified.accountNo}` : "—"}</p>
-          </div>
         </div>
       </section>
 
