@@ -1,21 +1,21 @@
 import { Customer } from "../types";
 
 export const CUSTOMER: Customer = {
-  name: "Demo Shopper",
-  email: "shopper@example.com",
+  name: "Apollousa Prameswari",
+  email: "aprameswari@synchro.xyz",
   phone: "081234567890",
   billingAddress: {
-    address: "Jalan Demo No. 1",
+    address: "Jl. Prapanca",
     city: "Jakarta",
     state: "DKI Jakarta",
-    postCode: "10110",
+    postCode: "12160",
     country: "Indonesia",
   },
   deliveryAddress: {
-    address: "Jalan Demo No. 1",
-    city: "Jakarta",
-    state: "DKI Jakarta",
-    postCode: "10110",
+    address: "Jl. Taman Prambanan Kulon",
+    city: "Sleman",
+    state: "Daerah Istimewa Yogyakarta",
+    postCode: "55572",
     country: "Indonesia",
   },
 };

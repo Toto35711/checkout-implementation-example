@@ -93,8 +93,46 @@ export default async function CartPage() {
             </div>
           </section>
 
-          <section className="flex justify-end p-6">
-            <CheckoutForm />
+          <section className="space-y-4">
+            <div className="rounded-[var(--radius-xl)] border border-[var(--line)] bg-[var(--background-elevated)] p-5 shadow-[var(--shadow-soft)]">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[var(--muted)]">
+                    Delivery
+                  </p>
+                  <p className="mt-1 text-lg font-semibold text-[var(--foreground)]">
+                    Jakarta to Yogyakarta
+                  </p>
+                  <p className="mt-2 text-sm text-[var(--muted)]">
+                    Estimated arrival in 2&ndash;3 business days.
+                  </p>
+                </div>
+                <div className="rounded-full bg-[var(--brand)]/10 px-3 py-2 text-sm font-semibold text-[var(--brand)]">
+                  Free shipping
+                </div>
+              </div>
+
+              <div className="mt-4 flex items-center gap-2 rounded-2xl border border-[#e8edf1] bg-[#f7f9fc] px-4 py-3 text-sm text-[var(--muted)]">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  className="h-4 w-4 shrink-0"
+                >
+                  <path d="M3 7h11v8H3z" />
+                  <path d="M14 9h4l3 3v3h-7" />
+                  <circle cx="7.5" cy="17" r="1.5" />
+                  <circle cx="17" cy="17" r="1.5" />
+                </svg>
+                <span>Standard delivery • secure packaging • tracking included</span>
+              </div>
+            </div>
+
+            <div className="flex justify-end pt-4">
+              <CheckoutForm />
+            </div>
           </section>
         </>
       )}
