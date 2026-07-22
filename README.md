@@ -1,6 +1,6 @@
-# Furrchase
+# NICEPAY Shop
 
-Furrchase is a demo storefront that showcases a complete checkout flow with NICEPAY on top of modern Next.js App Router patterns.
+NICEPAY Shop is a demo storefront that showcases a complete checkout flow with NICEPAY on top of modern Next.js App Router patterns.
 
 ## Why We Chose Next.js
 
