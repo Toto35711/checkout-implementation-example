@@ -80,20 +80,18 @@ function parseStatusResponse(responseText: string) {
 export async function getTransactionStatus(
   payload: NicepayTransactionStatusPayload,
 ): Promise<NicepayTransactionStatusResponse> {
-  const getStatusPayload = payload;
-
-    const response = await fetch(getStatusUrl, {
+  const response = await fetch(getStatusUrl, {
     method: "POST",
     cache: "no-store",
     headers: {
       "content-type": "application/json",
       accept: "application/json",
     },
-    body: JSON.stringify(getStatusPayload),
+    body: JSON.stringify(payload),
   });
 
   const responseText = await response.text();
-  const statusResponse = parseStatusResponse(responseText);
+  const statusResponse = parseStatusResponse(responseText) as NicepayTransactionStatusResponse;
 
   if (!response.ok) {
     throw new Error(
@@ -107,11 +105,5 @@ export async function getTransactionStatus(
     throw new Error("Invalid JSON response from NICEPAY");
   }
 
-  return {
-    resultCd: statusResponse.resultCd,
-    resultMsg: statusResponse.resultMsg,
-    tXid: statusResponse.tXid,
-    referenceNo: statusResponse.referenceNo,
-    amt: statusResponse.amt,
-  };
+  return statusResponse;
 }

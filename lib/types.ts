@@ -112,7 +112,7 @@ export type GatewayStatusResponse = {
 };
 
 export type NicepayTransactionStatusPayload = {
-  timestamp: string;
+  timeStamp: string;
   tXid: string;
   iMid: string;
   referenceNo: string;
@@ -121,9 +121,50 @@ export type NicepayTransactionStatusPayload = {
 }
 
 export type NicepayTransactionStatusResponse = {
-  resultCd?: string;
-  resultMsg?: string;
-  tXid?: string;
-  referenceNo?: string;
-  amt?: string;
+    tXid: string,
+    iMid: string;
+    currency: string;
+    amt: string;
+    instmntMon: string | null;
+    instmntType: string | null;
+    referenceNo: string | null;
+    goodsNm: string | null;
+    payMethod: string | null;
+    billingNm: string | null;
+    reqDt: string | null;
+    reqTm: string | null;
+    status: string | null;
+    resultCd: string;
+    resultMsg: string;
+    cardNo: string | null;
+    preauthToken: string | null;
+    acquBankCd: string | null;
+    issuBankCd: string | null;
+    vacctValidDt: string | null;
+    vacctValidTm: string | null;
+    vacctNo: string | null;
+    bankCd: string | null;
+    payNo: string | null;
+    mitraCd: string | null;
+    receiptCode: string | null;
+    cancelAmt: string | null;
+    transDt: string | null;
+    transTm: string | null;
+    recurringToken: string | null;
+    ccTransType: string | null;
+    payValidDt: string | null;
+    payValidTm: string | null;
+    mRefNo: string | null;
+    acquStatus: string | null;
+    cardExpYymm: string | null;
+    acquBankNm: string | null;
+    issuBankNm: string | null;
+    depositDt: string | null;
+    depositTm: string | null;
+    paymentExpDt: string | null;
+    paymentExpTm: string | null;
+    paymentTrxSn: string | null;
+    cancelTrxSn: string | null;
+    userId: string | null;
+    shopId: string | null;
 }

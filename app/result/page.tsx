@@ -1,5 +1,10 @@
 import { Status, GatewayStatusResponse } from "@/lib/types";
 import Link from "next/link";
+import { createHash } from "node:crypto";
+import { getTransactionStatus } from "@/lib/gateway";
+
+const iMid = process.env.NICEPAY_IMID as string;
+const merchantKey = process.env.NICEPAY_MERCHANT_KEY as string;
 
 function readParam(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
@@ -15,12 +20,45 @@ function parseAmount(value: string | undefined) {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
-function resolveStatus(resultCd?: string) {
-  if (resultCd === "0000") {
+function normalizeAmount(value: string | undefined) {
+  if (!value) {
+    return null;
+  }
+
+  const normalized = value.replace(/[^\d.-]/g, "");
+  if (!normalized) {
+    return null;
+  }
+
+  const parsed = Number.parseInt(normalized, 10);
+  return Number.isFinite(parsed) ? String(parsed) : null;
+}
+
+function buildNicepayTimestamp(date = new Date()) {
+  return date
+    .toISOString()
+    .replace(/[-:T.]/g, "")
+    .slice(0, 14);
+}
+
+function buildMerchantToken(
+  timestamp: string,
+  iMid: string,
+  referenceNo: string,
+  amount: string,
+  merchantKey: string,
+) {
+  return createHash("sha256")
+    .update(`${timestamp}${iMid}${referenceNo}${amount}${merchantKey}`)
+    .digest("hex");
+}
+
+function resolveStatus(paymentStatus?: string | null) {
+  if (paymentStatus === "0") {
     return "success";
   }
 
-  if (resultCd) {
+  if (paymentStatus) {
     return "failed";
   }
 
@@ -55,11 +93,13 @@ export default async function ResultPage({
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }>) {
   const params = (await searchParams) ?? {};
-  const reference = readParam(params.referenceNo ?? params.reference);
+  const reference = readParam(params.referenceNo);
   const tXid = readParam(params.tXid);
-  const resultCd = readParam(params.resultCd);
+  const paymentStatus = readParam(params.status);
   const resultMsg = readParam(params.resultMsg);
-  const amount = parseAmount(readParam(params.amt));
+  const amountRaw = readParam(params.amt);
+  const amount = parseAmount(amountRaw);
+  const normalizedAmount = normalizeAmount(amountRaw);
   const currency = readParam(params.currency) ?? "IDR";
   const description = readParam(params.description);
   const billingName = readParam(params.billingNm);
@@ -69,13 +109,62 @@ export default async function ResultPage({
   const transactionDate = readParam(params.transDt);
   const transactionTime = readParam(params.transTm);
 
+  let status: Status = resolveStatus(paymentStatus);
+  let message = resultMsg ?? "No gateway message was returned.";
+  let verifiedTxId = tXid ?? undefined;
+  let verifiedReference = reference ?? tXid ?? "N/A";
+  let verifiedAmount = amount;
+
+  if (tXid && reference && normalizedAmount) {
+    try {
+      const timeStamp = buildNicepayTimestamp();
+      const merchantToken = buildMerchantToken(
+        timeStamp,
+        iMid,
+        reference,
+        normalizedAmount,
+        merchantKey,
+      );
+
+      const inquiry = await getTransactionStatus({
+        timeStamp,
+        tXid,
+        iMid,
+        referenceNo: reference,
+        amt: normalizedAmount,
+        merchantToken,
+      });
+
+      const txMatches = !inquiry.tXid || inquiry.tXid === tXid;
+      const refMatches = !inquiry.referenceNo || inquiry.referenceNo === reference;
+
+      if (!txMatches || !refMatches) {
+        status = "failed";
+        message = "Transaction verification mismatch. Please contact support.";
+      } else {
+        status = resolveStatus(inquiry.status);
+        message = inquiry.resultMsg ?? "Transaction state verified with NICEPAY.";
+        verifiedTxId = inquiry.tXid ?? tXid;
+        verifiedReference = inquiry.referenceNo ?? reference;
+        verifiedAmount = parseAmount(inquiry.amt) || amount;
+      }
+    } catch (error) {
+      status = "pending";
+      message = error instanceof Error ? error.message : "Unable to verify payment status right now.";
+    }
+  } else if (status === "success") {
+    // Do not trust redirect-only success without enough fields to re-check via inquiry.
+    status = "pending";
+    message = "We could not verify this transaction yet. Please refresh or contact support.";
+  }
+
   const verified: GatewayStatusResponse = {
-    reference: reference ?? tXid ?? "N/A",
-    status: resolveStatus(resultCd),
-    amount,
+    reference: verifiedReference,
+    status,
+    amount: verifiedAmount,
     currency,
-    message: resultMsg ?? "No gateway message was returned.",
-    tXid: tXid ?? undefined,
+    message,
+    tXid: verifiedTxId,
     transactionDate: transactionDate ?? undefined,
     transactionTime: transactionTime ?? undefined,
     description: description ?? undefined,
