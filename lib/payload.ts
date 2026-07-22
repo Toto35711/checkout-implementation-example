@@ -4,6 +4,7 @@ import { NicepayRegistrationPayload } from "./types";
 import { createHash } from "crypto";
 import { resolveStoreUrls } from "@/config/config";
 import { getCartLines } from "./cart";
+import type { CartLine } from "./types";
 
 const iMid = process.env.NICEPAY_IMID as string;
 const merchantKey = process.env.NICEPAY_MERCHANT_KEY as string;
@@ -61,7 +62,7 @@ function buildCustomerAndDeliveryData() {
 }
 
 export function buildCheckoutPayload(
-  lines: ReturnType<typeof getCartLines>,
+  lines: CartLine[],
 ): NicepayRegistrationPayload {
   const timestamp = buildNicepayTimestamp();
   const amount = lines.reduce((sum, line) => sum + line.lineTotal, 0);

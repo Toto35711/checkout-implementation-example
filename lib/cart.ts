@@ -2,7 +2,7 @@ import "server-only";
 
 import { createHmac } from "node:crypto";
 import { PRODUCTS } from "./data/products";
-import { Cart } from "./types";
+import { Cart, CartLine } from "./types";
 
 export const CART_COOKIE_NAME = "nicepay_shop_cart";
 const SIGNING_SECRET = process.env.CART_SIGNING_SECRET ?? "nicepay-shop-secret";
@@ -78,7 +78,7 @@ export function readCartFromCookie(cookieValue?: string): Cart {
   }
 }
 
-export function getCartLines(cart: Cart) {
+export function getCartLines(cart: Cart): CartLine[] {
   return cart.items
     .map((item) => {
       const product = getProductById(item.productId);

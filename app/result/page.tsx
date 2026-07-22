@@ -1,22 +1,5 @@
+import { Status, GatewayStatusResponse } from "@/lib/types";
 import Link from "next/link";
-
-type Status = "success" | "failed" | "pending";
-
-type GatewayStatusResponse = {
-  reference: string;
-  status: Status;
-  amount: number;
-  currency: string;
-  message: string;
-  tXid?: string;
-  transactionDate?: string;
-  transactionTime?: string;
-  description?: string;
-  billingName?: string;
-  goodsName?: string;
-  bankCode?: string;
-  accountNo?: string;
-};
 
 function readParam(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;

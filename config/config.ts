@@ -1,9 +1,9 @@
 import "server-only";
 
-export function resolveStoreUrls() {
-  const configuredBaseUrl = process.env.STORE_URL ?? "http://localhost:3000";
-  const normalizedBaseUrl = configuredBaseUrl.replace(/\/$/, "");
+const configuredBaseUrl = process.env.STORE_URL ?? "http://localhost:3000";
+const normalizedBaseUrl = configuredBaseUrl.replace(/\/$/, "");
 
+export function resolveStoreUrls() {
   return {
     callBackUrl: `${normalizedBaseUrl}/checkout-return`,
     dbProcessUrl: `${normalizedBaseUrl}/api/webhook`,

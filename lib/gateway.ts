@@ -1,9 +1,10 @@
 import "server-only";
 import { buildCheckoutPayload } from "./payload";
-import { NicepayRegistrationResponse, NicepayCheckoutResult } from "./types";
+import { NicepayRegistrationResponse, NicepayCheckoutResult, NicepayTransactionStatusPayload, NicepayTransactionStatusResponse } from "./types";
 import { getCartLines } from "./cart";
 
-const registrationUrl = process.env.NICEPAY_REGISTRATION_URL as string;
+const registrationUrl = `${process.env.NICEPAY_BASE_URL}/redirect/v2/registration`;
+const getStatusUrl = `${process.env.NICEPAY_BASE_URL}/direct/v2/inquiry`;
 
 function normalizeRedirectUrl(response: NicepayRegistrationResponse) {
   const paymentUrl = response.paymentURL;
@@ -65,5 +66,52 @@ export async function registerNicepayTransaction(lines: ReturnType<typeof getCar
     redirectUrl,
     referenceNo: registrationPayload.referenceNo,
     response: registrationResponse,
+  };
+}
+
+function parseStatusResponse(responseText: string) {
+  try {
+    return responseText ? (JSON.parse(responseText) as NicepayTransactionStatusResponse) : {};
+  } catch {
+    return { raw: responseText };
+  }
+}
+
+export async function getTransactionStatus(
+  payload: NicepayTransactionStatusPayload,
+): Promise<NicepayTransactionStatusResponse> {
+  const getStatusPayload = payload;
+
+    const response = await fetch(getStatusUrl, {
+    method: "POST",
+    cache: "no-store",
+    headers: {
+      "content-type": "application/json",
+      accept: "application/json",
+    },
+    body: JSON.stringify(getStatusPayload),
+  });
+
+  const responseText = await response.text();
+  const statusResponse = parseStatusResponse(responseText);
+
+  if (!response.ok) {
+    throw new Error(
+      typeof statusResponse === "object" && statusResponse && "resultMsg" in statusResponse
+        ? String(statusResponse.resultMsg ?? "NICEPAY inquiry failed")
+        : "NICEPAY inquiry failed",
+    );
+  }
+
+  if ("raw" in statusResponse) {
+    throw new Error("Invalid JSON response from NICEPAY");
+  }
+
+  return {
+    resultCd: statusResponse.resultCd,
+    resultMsg: statusResponse.resultMsg,
+    tXid: statusResponse.tXid,
+    referenceNo: statusResponse.referenceNo,
+    amt: statusResponse.amt,
   };
 }
