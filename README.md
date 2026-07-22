@@ -135,6 +135,6 @@ We chose Next.js for this demo for two primary reasons:
 
 2.  **It is one of the most popular and widely adopted web frameworks.** According to the Stack Overflow Developer Survey of 2025, Next.js is one of the most used web frameworks by professional developers.
 
-    > Stack Overflow. (2025). *2025 Developer Survey*. [https://survey.stackoverflow.co/2025/](https://survey.stackoverflow.co/2023/)
+    > Stack Overflow. (2025). *2025 Developer Survey*. [https://survey.stackoverflow.co/2025/](https://survey.stackoverflow.co/2025/technology#1-web-frameworks-and-technologies)
 
 3.  **It is a primary target for AI-native development.** The modern software development landscape is increasingly influenced by AI and Large Language Models (LLMs) for code generation. Next.js, has become a de facto standard for many of these tools. Leading AI code generation platforms and agentic coding frameworks often default to or provide first-class support for Next.js.
