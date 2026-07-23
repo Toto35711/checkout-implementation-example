@@ -43,7 +43,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-> **Webhook note:** NICEPAY cannot reach `localhost`. Use a tunnel (e.g. [ngrok](https://ngrok.com) or [CLoudflared Tunnel](https://developers.cloudflare.com/tunnel/) and set `STORE_URL` to the tunnel URL so the webhook and redirect callbacks work end-to-end.
+> **Webhook note:** NICEPAY cannot reach `localhost`. Use a tunnel (e.g. [ngrok](https://ngrok.com) or [CLoudflared Tunnel](https://developers.cloudflare.com/tunnel/)) and set `STORE_URL` to the tunnel URL so the webhook and redirect callbacks work end-to-end.
 
 ## Project Structure
 
@@ -125,8 +125,13 @@ NICEPAY redirects the shopper here after payment. The route transparently forwar
 Receives the asynchronous `POST` notification from NICEPAY confirming payment completion. Extend this handler to update your database or trigger fulfillment.
 
 ## FAQ
-### Why call inquiry status API in the result page?
-Because we should not trust the query params. We should call inquiry status API to NICEPAY to decide the status shown to the users.
+### Why call the Inquiry Status API on the result page?
+Because query parameters should not be trusted as the source of truth. To determine and display the correct payment status to users, your application should call the NICEPAY Inquiry Status API and use the response returned by NICEPAY.
+
+### Why I didn't receive the notification/webhook callback?
+Security services, CDNs, or firewalls (such as Cloudflare) may block notification (webhook) requests sent by NICEPAY to your server. Please check your configuration and ensure that NICEPAY's requests are allowed.
+
+If the issue persists, do not hesitate to contact our Integration Team for assistance. We will be happy to help you.
 
 ### Why choosing Next.js for the demo?
 We chose Next.js for this demo for two primary reasons:
@@ -137,4 +142,7 @@ We chose Next.js for this demo for two primary reasons:
 
     > Stack Overflow. (2025). *2025 Developer Survey*. [https://survey.stackoverflow.co/2025/](https://survey.stackoverflow.co/2025/technology#1-web-frameworks-and-technologies)
 
-3.  **It is a primary target for AI-native development.** The modern software development landscape is increasingly influenced by AI and Large Language Models (LLMs) for code generation. Next.js, has become a de facto standard for many of these tools. Leading AI code generation platforms and agentic coding frameworks often default to or provide first-class support for Next.js.
+3.  **It is a primary target for AI-native development.** The modern software development landscape is increasingly influenced by AI and Large Language Models (LLMs) for code generation. Many Leading AI code generation platforms and agentic coding frameworks often default to or provide first-class support for Next.js.
+
+
+### Do not hestitate to ask our integration team for help!
