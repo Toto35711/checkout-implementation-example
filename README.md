@@ -13,6 +13,8 @@ NICEPAY Shop is a demo Next.js storefront that shows how to integrate a web app 
 5. NICEPAY sends an asynchronous **webhook** (`POST /api/webhook`) to confirm the transaction.
 6. The result page calls NICEPAY's **Inquiry Status API** to verify and display the outcome.
 
+> We store the cart data in the cookie for the sake of simplicity. In a real production setting, you may want to store the cart data in a more persistent database and keep only the ID in the cookie (or handle it however suits you best).
+
 ## Getting Started
 
 ### Prerequisites
@@ -57,40 +59,42 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 │   │
 │   ├── cart/
 │   │   ├── page.tsx                # Cart & checkout summary page (/cart)
-│   │   └── actions.ts             # Server actions: update quantity, initiate checkout
+│   │   └── actions.ts              # Server actions: update quantity, initiate checkout
 │   │
 │   ├── checkout-return/
-│   │   └── route.ts               # Route handler: bridges NICEPAY redirect back to /result
+│   │   └── route.ts                # Route handler: bridges NICEPAY redirect back to /result
 │   │
 │   ├── result/
-│   │   └── page.tsx               # Payment result page — verifies status via NICEPAY API
+│   │   └── page.tsx                # Payment result page — verifies status via NICEPAY API
 │   │
 │   └── api/
 │       └── webhook/
-│           └── route.ts           # Webhook endpoint: receives async NICEPAY notifications
+│           └── route.ts            # Webhook endpoint: receives async NICEPAY notifications
 │
 ├── components/
 │   ├── global/
-│   │   ├── header.tsx             # Sitewide header with cart item count
-│   │   └── footer.tsx             # Sitewide footer
+│   │   ├── header.tsx              # Sitewide header with cart item count
+│   │   └── footer.tsx              # Sitewide footer
 │   └── ui/
-│       ├── add-to-cart-form.tsx   # Per-product add-to-cart form (client component)
-│       └── checkout-form.tsx      # Checkout button with error state (client component)
+│       ├── add-to-cart-form.tsx    # Per-product add-to-cart form (client component)
+│       └── checkout-form.tsx       # Checkout button with error state (client component)
 │
 ├── config/
-│   └── config.ts                  # Resolves STORE_URL into callBackUrl / dbProcessUrl
+│   └── config.ts                   # Resolves STORE_URL into callBackUrl / dbProcessUrl
 │
 ├── lib/
-│   ├── cart.ts                    # Cart read/write helpers (signed cookie, HMAC)
-│   ├── gateway.ts                 # NICEPAY API client (registration + status inquiry)
-│   ├── payload.ts                 # Builds the JSON payload for NICEPAY registration
-│   ├── types.ts                   # Shared TypeScript types and interfaces
+│   ├── cart.ts                     # Cart read/write helpers (signed cookie, HMAC)
+│   ├── gateway.ts                  # NICEPAY API client (registration + status inquiry)
+│   ├── payload.ts                  # Builds the JSON payload for NICEPAY registration
+│   ├── types.ts                    # Shared TypeScript types and interfaces
+│   ├── utils.ts                    # Utility functions
 │   └── data/
-│       ├── customer.ts            # Hardcoded demo customer used in checkout payload
-│       ├── products.ts            # Demo product catalog (name, price, images)
-│       └── sellers.ts             # Demo seller/merchant info
+│       ├── customer.ts             # Hardcoded demo customer used in checkout payload
+│       ├── payment-method.ts       # Payment method status map used in checkout payload
+│       ├── products.ts             # Demo product catalog (name, price, images)
+│       └── sellers.ts              # Demo seller/merchant info
 │
-├── public/                        # Static product images
+├── public/                         # Static product images
 │   ├── cap/
 │   ├── keychain/
 │   ├── plushie/
@@ -98,11 +102,11 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 │   └── tote-bag/
 │
 ├── docs/
-│   └── high-level-flow.png        # Payment flow diagram
+│   └── high-level-flow.png         # Payment flow diagram
 │
-├── next.config.ts                 # Next.js configuration
-├── tsconfig.json                  # TypeScript configuration
-└── eslint.config.mjs              # ESLint configuration
+├── next.config.ts                  # Next.js configuration
+├── tsconfig.json                   # TypeScript configuration
+└── eslint.config.mjs               # ESLint configuration
 ```
 
 ## Key Modules
