@@ -15,26 +15,23 @@ export default async function ResultPage({
   const reference = readParam(params.referenceNo);
   const tXid = readParam(params.tXid);
   const paymentStatus = readParam(params.status);
+  const resultCd = readParam(params.resultCd);
   const resultMsg = readParam(params.resultMsg);
   const amountRaw = readParam(params.amt);
   const amount = parseAmount(amountRaw);
   const normalizedAmount = normalizeAmount(amountRaw);
   const currency = readParam(params.currency) ?? "IDR";
-  const description = readParam(params.description);
-  const billingName = readParam(params.billingNm);
-  const goodsName = readParam(params.goodsNm);
-  const bankCode = readParam(params.bankCd);
-  const accountNo = readParam(params.vacctNo);
-  const transactionDate = readParam(params.transDt);
-  const transactionTime = readParam(params.transTm);
 
   let status: Status = resolveStatus(paymentStatus);
   let message = resultMsg ?? "No gateway message was returned.";
-  let verifiedTxId = tXid ?? undefined;
+  let verifiedTxId = tXid ?? "N/A";
   let verifiedReference = reference ?? tXid ?? "N/A";
   let verifiedAmount = amount;
 
-  if (tXid && reference && normalizedAmount) {
+  if (resultCd && resultCd !== "0000" && resultCd !== "1000") {
+    status = "failed";
+    message = `Payment failed with code ${resultCd}: ${resultMsg}`;
+  } else if (tXid && reference && normalizedAmount) {
     try {
       const timeStamp = buildNicepayTimestamp();
       const merchantToken = buildMerchantToken(
@@ -71,8 +68,7 @@ export default async function ResultPage({
       status = "pending";
       message = error instanceof Error ? error.message : "Unable to verify payment status right now.";
     }
-  } else if (status === "success") {
-    // Do not trust redirect-only success without enough fields to re-check via inquiry.
+  } else {
     status = "pending";
     message = "We could not verify this transaction yet. Please refresh or contact support.";
   }
@@ -84,13 +80,6 @@ export default async function ResultPage({
     currency,
     message,
     tXid: verifiedTxId,
-    transactionDate: transactionDate ?? undefined,
-    transactionTime: transactionTime ?? undefined,
-    description: description ?? undefined,
-    billingName: billingName ?? undefined,
-    goodsName: goodsName ?? undefined,
-    bankCode: bankCode ?? undefined,
-    accountNo: accountNo ?? undefined,
   };
 
   const ui = statusUI(verified.status);

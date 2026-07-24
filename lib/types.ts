@@ -101,7 +101,7 @@ export type GatewayStatusResponse = {
   amount: number;
   currency: string;
   message: string;
-  tXid?: string;
+  tXid: string;
   transactionDate?: string;
   transactionTime?: string;
   description?: string;
