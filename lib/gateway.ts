@@ -95,7 +95,7 @@ export async function getTransactionStatus(
 
   if (!response.ok) {
     throw new Error(
-      typeof statusResponse === "object" && statusResponse && "resultMsg" in statusResponse
+      typeof statusResponse === "object" && statusResponse && "resultCd" in statusResponse && "resultMsg" in statusResponse
         ? String(statusResponse.resultMsg ?? "NICEPAY inquiry failed")
         : "NICEPAY inquiry failed",
     );

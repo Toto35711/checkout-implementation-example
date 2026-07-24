@@ -56,10 +56,12 @@ export type Seller = {
   };
 };
 
+export type PayMethodCode = "01" | "02" | "03" | "04" | "05" | "06" | "08";
+
 export type NicepayRegistrationPayload = {
   timeStamp: string;
   iMid: string;
-  payMethod: string;
+  payMethod: "00" | PayMethodCode;
   currency: string;
   amt: string;
   referenceNo: string;
@@ -93,7 +95,7 @@ export type NicepayCheckoutResult = {
   response: NicepayRegistrationResponse;
 };
 
-export type Status = "success" | "failed" | "pending";
+export type Status = "success" | "pending" | "expired" | "reversed" | "failed";
 
 export type GatewayStatusResponse = {
   reference: string;
@@ -129,7 +131,7 @@ export type NicepayTransactionStatusResponse = {
     instmntType: string | null;
     referenceNo: string | null;
     goodsNm: string | null;
-    payMethod: string | null;
+    payMethod: PayMethodCode | null;
     billingNm: string | null;
     reqDt: string | null;
     reqTm: string | null;

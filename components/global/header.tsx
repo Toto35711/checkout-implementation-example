@@ -12,7 +12,7 @@ export async function Header() {
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-4 sm:py-5">
         <div className="flex items-center gap-4">
           <Link href="/" className="flex items-center gap-3">
-            <span className="text-2xl font-medium tracking-tight">NICEPAY</span>
+            <span className="text-3xl font-semibold tracking-tight">NICEPAY</span>
             <span className="h-6 w-px bg-[var(--line)]" />
             <span className="text-3xl font-semibold tracking-tight">Shop</span>
           </Link>

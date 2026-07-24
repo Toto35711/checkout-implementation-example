@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { Status } from "./types";
+import { PayMethodCode, Status } from "./types";
+import { STATUS_MAPS } from "./data/payment-method";
 
 export function readParam(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
@@ -48,16 +49,19 @@ export function buildMerchantToken(
     .digest("hex");
 }
 
-export function resolveStatus(paymentStatus?: string | null) {
-  if (paymentStatus === "0") {
-    return "success";
+export function resolveStatus(payMethod?: PayMethodCode | null, statusCode?: string | null): Status {
+  if (!payMethod || !statusCode) {
+    return "pending";
   }
-
-  if (paymentStatus) {
-    return "failed";
+  const map = STATUS_MAPS[payMethod as PayMethodCode];
+  if (!map) {
+    return "pending";
   }
-
-  return "pending";
+  const status = map[statusCode];
+  if (!status) {
+    return "pending";
+  }
+  return status;
 }
 
 export function statusUI(status: Status) {
@@ -73,6 +77,20 @@ export function statusUI(status: Status) {
       title: "Payment failed",
       tone: "text-[var(--danger)]",
       detail: "The payment attempt was not completed.",
+    };
+  }
+  if (status === "expired") {
+    return {
+      title: "Payment expired",
+      tone: "text-[var(--danger)]",
+      detail: "The payment is expired. Please start a new checkout.",
+    };
+  }
+  if (status === "reversed") {
+    return {
+      title: "Payment reversed",
+      tone: "text-[var(--muted)]",
+      detail: "This payment was voided or refunded after being processed.",
     };
   }
   return {

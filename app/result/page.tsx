@@ -1,5 +1,6 @@
 import { Status, GatewayStatusResponse } from "@/lib/types";
 import Link from "next/link";
+import type { PayMethodCode } from "@/lib/types";
 import { getTransactionStatus } from "@/lib/gateway";
 import { readParam, parseAmount, normalizeAmount, buildNicepayTimestamp, buildMerchantToken, resolveStatus, statusUI } from "@/lib/utils";
 
@@ -15,6 +16,7 @@ export default async function ResultPage({
   const reference = readParam(params.referenceNo);
   const tXid = readParam(params.tXid);
   const paymentStatus = readParam(params.status);
+  const paymentMethod = readParam(params.payMethod) as PayMethodCode;
   const resultCd = readParam(params.resultCd);
   const resultMsg = readParam(params.resultMsg);
   const amountRaw = readParam(params.amt);
@@ -22,7 +24,7 @@ export default async function ResultPage({
   const normalizedAmount = normalizeAmount(amountRaw);
   const currency = readParam(params.currency) ?? "IDR";
 
-  let status: Status = resolveStatus(paymentStatus);
+  let status: Status = resolveStatus(paymentMethod, paymentStatus);
   let message = resultMsg ?? "No gateway message was returned.";
   let verifiedTxId = tXid ?? "N/A";
   let verifiedReference = reference ?? tXid ?? "N/A";
@@ -58,7 +60,7 @@ export default async function ResultPage({
         status = "failed";
         message = "Transaction verification mismatch. Please contact support.";
       } else {
-        status = resolveStatus(inquiry.status);
+        status = resolveStatus(inquiry.payMethod,inquiry.status);
         message = inquiry.resultMsg ?? "Transaction state verified with NICEPAY.";
         verifiedTxId = inquiry.tXid ?? tXid;
         verifiedReference = inquiry.referenceNo ?? reference;
