@@ -1,32 +1,13 @@
 import { SELLERS } from "./data/sellers";
 import { CUSTOMER } from "./data/customer";
 import { NicepayRegistrationPayload } from "./types";
-import { createHash } from "crypto";
 import { resolveStoreUrls } from "@/config/config";
 import { getCartLines } from "./cart";
 import type { CartLine } from "./types";
+import { buildNicepayTimestamp, buildMerchantToken } from "./utils";
 
 const iMid = process.env.NICEPAY_IMID as string;
 const merchantKey = process.env.NICEPAY_MERCHANT_KEY as string;
-
-function buildNicepayTimestamp(date = new Date()) {
-  return date
-    .toISOString()
-    .replace(/[-:T.]/g, "")
-    .slice(0, 14);
-}
-
-function buildMerchantToken(
-  timestamp: string,
-  iMid: string,
-  referenceNo: string,
-  amount: number,
-  merchantKey: string,
-) {
-  return createHash("sha256")
-    .update(`${timestamp}${iMid}${referenceNo}${amount}${merchantKey}`)
-    .digest("hex");
-}
 
 function buildCartData(lines: ReturnType<typeof getCartLines>) {
   return JSON.stringify({

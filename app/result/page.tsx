@@ -1,91 +1,10 @@
 import { Status, GatewayStatusResponse } from "@/lib/types";
 import Link from "next/link";
-import { createHash } from "node:crypto";
 import { getTransactionStatus } from "@/lib/gateway";
+import { readParam, parseAmount, normalizeAmount, buildNicepayTimestamp, buildMerchantToken, resolveStatus, statusUI } from "@/lib/utils";
 
 const iMid = process.env.NICEPAY_IMID as string;
 const merchantKey = process.env.NICEPAY_MERCHANT_KEY as string;
-
-function readParam(value: string | string[] | undefined) {
-  return Array.isArray(value) ? value[0] : value;
-}
-
-function parseAmount(value: string | undefined) {
-  if (!value) {
-    return 0;
-  }
-
-  const normalized = value.replace(/[^\d.-]/g, "");
-  const parsed = Number.parseInt(normalized, 10);
-  return Number.isFinite(parsed) ? parsed : 0;
-}
-
-function normalizeAmount(value: string | undefined) {
-  if (!value) {
-    return null;
-  }
-
-  const normalized = value.replace(/[^\d.-]/g, "");
-  if (!normalized) {
-    return null;
-  }
-
-  const parsed = Number.parseInt(normalized, 10);
-  return Number.isFinite(parsed) ? String(parsed) : null;
-}
-
-function buildNicepayTimestamp(date = new Date()) {
-  return date
-    .toISOString()
-    .replace(/[-:T.]/g, "")
-    .slice(0, 14);
-}
-
-function buildMerchantToken(
-  timestamp: string,
-  iMid: string,
-  referenceNo: string,
-  amount: string,
-  merchantKey: string,
-) {
-  return createHash("sha256")
-    .update(`${timestamp}${iMid}${referenceNo}${amount}${merchantKey}`)
-    .digest("hex");
-}
-
-function resolveStatus(paymentStatus?: string | null) {
-  if (paymentStatus === "0") {
-    return "success";
-  }
-
-  if (paymentStatus) {
-    return "failed";
-  }
-
-  return "pending";
-}
-
-function statusUI(status: Status) {
-  if (status === "success") {
-    return {
-      title: "Payment successful",
-      tone: "text-[var(--success)]",
-      detail: "NICEPAY confirmed that the transaction completed.",
-    };
-  }
-  if (status === "failed") {
-    return {
-      title: "Payment failed",
-      tone: "text-[var(--danger)]",
-      detail: "The payment attempt was not completed.",
-    };
-  }
-  return {
-    title: "Payment pending",
-    tone: "text-[var(--brand)]",
-    detail: "The gateway has not resolved this transaction yet.",
-  };
-}
 
 export default async function ResultPage({
   searchParams,
