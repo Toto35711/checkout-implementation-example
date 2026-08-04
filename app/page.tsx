@@ -32,7 +32,7 @@ export default function CatalogPage() {
           <div className="mt-5 flex flex-col gap-3 sm:mt-6 sm:flex-row sm:flex-wrap sm:items-center">
             <AddToCartForm
               productId={FEATURED_PRODUCT.id}
-              label="Buy now"
+              label="Add to cart"
               buttonClassName="w-full cursor-pointer rounded-lg bg-[var(--brand)] px-5 py-3 text-sm font-semibold text-white hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-[var(--brand)] focus:ring-offset-2 focus:ring-offset-white sm:w-auto"
             />
             <Link

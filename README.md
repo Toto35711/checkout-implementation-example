@@ -45,7 +45,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-> **Webhook note:** NICEPAY cannot reach `localhost`. Use a tunnel (e.g. [ngrok](https://ngrok.com) or [CLoudflared Tunnel](https://developers.cloudflare.com/tunnel/)) and set `STORE_URL` to the tunnel URL so the webhook (notification) works end-to-end.
+> **Webhook note:** NICEPAY cannot reach `localhost`. Use a tunnel (e.g. [ngrok](https://ngrok.com) or [CLoudflared Tunnel](https://developers.cloudflare.com/tunnel/)) and set `STORE_URL` to the tunnel URL so the webhook (notification) works end-to-end in your local development setup.
 
 ## Project Structure
 

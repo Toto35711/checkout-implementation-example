@@ -44,9 +44,20 @@ export function buildMerchantToken(
   amount: string | number,
   merchantKey: string,
 ) {
-  return createHash("sha256")
-    .update(`${timestamp}${iMid}${referenceNo}${amount}${merchantKey}`)
-    .digest("hex");
+  return createSha256Hex(`${timestamp}${iMid}${referenceNo}${amount}${merchantKey}`);
+}
+
+export function buildWebhookMerchantToken(
+  iMid: string,
+  tXid: string,
+  amount: string | number,
+  merchantKey: string,
+) {
+  return createSha256Hex(`${iMid}${tXid}${amount}${merchantKey}`);
+}
+
+function createSha256Hex(value: string) {
+  return createHash("sha256").update(value).digest("hex");
 }
 
 export function resolveStatus(payMethod?: PayMethodCode | null, statusCode?: string | null): Status {
