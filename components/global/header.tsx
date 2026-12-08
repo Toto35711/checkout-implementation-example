@@ -1,5 +1,6 @@
 import { readCartFromCookie, CART_COOKIE_NAME } from "@/lib/cart";
 import { cookies } from "next/headers";
+import Image from "next/image";
 import Link from "next/link";
 
 export async function Header() {
@@ -12,7 +13,8 @@ export async function Header() {
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-4 sm:py-5">
         <div className="flex items-center gap-4">
           <Link href="/" className="flex items-center gap-3">
-            <span className="text-3xl font-semibold tracking-tight">NICEPAY Shop</span>
+            <Image src="/nice.svg" alt="NICE SHOP logo" width={56} height={39} priority />
+            <span className="text-2xl font-bold tracking-tight">NICE SHOP®</span>
           </Link>
         </div>
 

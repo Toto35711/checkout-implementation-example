@@ -2,64 +2,51 @@ import Link from "next/link";
 
 export function Footer() {
   return (
-    <footer className="mt-8 border-t border-[var(--line)] bg-white/80">
-      <div className="mx-auto grid w-full max-w-6xl gap-8 px-6 py-10 sm:grid-cols-2 lg:grid-cols-3">
-        <div>
-          <p className="text-lg font-semibold tracking-tight">NICEPAY Shop</p>
+    <footer className="mt-8 border-t border-[var(--line)] bg-white">
+      <div className="mx-auto flex w-full max-w-6xl items-start justify-between gap-12 px-6 py-10">
+        <div className="max-w-xl">
+          <p className="text-2xl font-bold tracking-tight">NICE SHOP®</p>
           <p className="mt-3 text-sm leading-6 text-[var(--muted)]">
-            This is a demo storefront that shows how to integrate NICEPAY hosted
-            checkout into your application. This is for testing purposes only.
+            This sample store showcases how a polished shopping experience can look and
+            feel with NICEPAY. Browse the Nicy collection, build your cart, and preview
+            the checkout journey. This is a demo environment: checkout is not connected
+            to live payment processing, and no real orders or payments will be created.
           </p>
+          <div className="mt-6 flex items-center justify-between gap-4 rounded-xl border border-[var(--line)] px-5 py-4">
+            <p className="text-sm font-semibold">Ready to integrate with us?</p>
+            <Link
+              href="https://nicepay.co.id/contact-sales/"
+              target="_blank"
+              className="shrink-0 rounded-lg bg-[var(--brand)] px-4 py-2 text-sm font-semibold text-white transition hover:brightness-95"
+            >
+              Contact Sales
+            </Link>
+          </div>
         </div>
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[var(--muted)]">
-            Shop
-          </p>
-          <ul className="mt-3 space-y-2 text-sm text-[var(--muted)]">
-            <li>
-              <Link href="/">Catalog</Link>
-            </li>
-            <li>
-              <Link href="/cart">Cart</Link>
-            </li>
-          </ul>
-        </div>
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[var(--muted)]">
-            Learn
-          </p>
-          <ul className="mt-3 space-y-2 text-sm text-[var(--muted)]">
-            <li>
-              <Link href="https://docs.nicepay.co.id/en" target="_blank">
-                Docs
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="https://docs.nicepay.co.id/en/nicepay-api-checkout"
-                target="_blank"
-              >
-                Checkout API
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="https://docs.nicepay.co.id/en/payment-page-customization"
-                target="_blank"
-              >
-                Checkout Customization
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="https://github.com/Toto35711/checkout-implementation-example"
-                target="_blank"
-              >
-                Github
-              </Link>
-            </li>
-          </ul>
-        </div>
+
+        <nav className="flex shrink-0 items-center gap-8 text-sm text-[var(--muted)]">
+          <Link
+            href="https://docs.nicepay.co.id/en"
+            target="_blank"
+            className="hover:text-[var(--foreground)]"
+          >
+            NICEPAY Docs
+          </Link>
+          <Link
+            href="https://github.com/Toto35711/checkout-implementation-example"
+            target="_blank"
+            className="hover:text-[var(--foreground)]"
+          >
+            GitHub
+          </Link>
+          <Link
+            href="https://docs.nicepay.co.id/en/nicepay-api-checkout"
+            target="_blank"
+            className="hover:text-[var(--foreground)]"
+          >
+            Checkout API
+          </Link>
+        </nav>
       </div>
     </footer>
   );
