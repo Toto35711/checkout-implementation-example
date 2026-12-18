@@ -9,11 +9,11 @@ NICEPAY Shop is a demo Next.js storefront that shows how to integrate a web app 
 1. Shopper adds items to the cart (stored in a signed HTTP-only cookie). The cart drawer opens on the main page with item quantities, subtotal, and checkout.
 2. On checkout, the server calls NICEPAY's **Registration API** and receives a `paymentURL`.
 3. Shopper is redirected to NICEPAY's hosted checkout page and completes payment there.
-4. NICEPAY redirects the shopper back to `/checkout-return`, which forwards query params to `/result`.
+4. NICEPAY redirects the shopper back to `/checkout-return`. That route handler copies the cart items into a short-lived, signed order snapshot cookie keyed by `referenceNo`, clears the cart cookie, and forwards the query params to `/result`.
 5. NICEPAY sends an asynchronous **webhook** (`POST /api/webhook`) to confirm the transaction.
-6. The result page calls NICEPAY's **Inquiry Status API** to verify and display the outcome.
+6. The result page calls NICEPAY's **Inquiry Status API** to verify and display the outcome, and shows the order items from the signed snapshot only when its `referenceNo` matches the verified transaction reference.
 
-> We store the cart data in the cookie for the sake of simplicity. In a real production setting, you may want to store the cart data in a more persistent database and keep only the ID in the cookie (or handle it however suits you best).
+> We store the cart data in the cookie for the sake of simplicity. In a real production setting, you may want to store the cart data in a more persistent database and keep only the ID in the cookie (or handle it however suits you best). The order snapshot cookie exists only to show the purchased items on the result page without a database; it expires after 30 minutes and is ignored unless its reference matches the transaction. The cart is intentionally kept during the NICEPAY payment session so an abandoned or cancelled payment does not empty it.
 
 ## Getting Started
 
@@ -58,10 +58,10 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 │   ├── actions.ts                  # Server actions: add/update cart items, initiate checkout
 │   │
 │   ├── checkout-return/
-│   │   └── route.ts                # Route handler: bridges NICEPAY redirect back to /result
+│   │   └── route.ts                # Route handler: snapshots order items, clears cart, redirects to /result
 │   │
 │   ├── result/
-│   │   └── page.tsx                # Payment result page — verifies status via NICEPAY API
+│   │   └── page.tsx                # Payment result page — verifies status and shows matched order items
 │   │
 │   └── api/
 │       └── webhook/
@@ -86,7 +86,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 │   └── config.ts                   # Resolves STORE_URL into callBackUrl / dbProcessUrl
 │
 ├── lib/
-│   ├── cart.ts                     # Cart read/write helpers (signed cookie, HMAC)
+│   ├── cart.ts                     # Cart and order-snapshot read/write helpers (signed cookies, HMAC)
 │   ├── format.ts                   # IDR currency formatting helper
 │   ├── gateway.ts                  # NICEPAY API client (registration + status inquiry)
 │   ├── payload.ts                  # Builds the JSON payload for NICEPAY registration
@@ -127,16 +127,16 @@ The cart lives on the main page as a slide-over panel on desktop and a bottom sh
 The catalog UI is composed of `DemoStoreNotice` (the testing-only disclaimer banner), `ProductCard` (product image, name, price, and description), and `ProductPurchaseControl` (a client component that renders an "Add to Cart" button for products not in the cart and a `− / +` quantity stepper for products already in the cart). The catalog page reads cart quantities server-side and passes them to each card.
 
 ### `app/actions.ts`
-Server actions for the cart and checkout flow: adding an item, changing quantities from the drawer, and initiating the NICEPAY checkout redirect.
+Server actions for the cart and checkout flow: adding an item, changing quantities from the drawer, and initiating the NICEPAY checkout redirect. Checkout leaves the cart cookie intact during the payment session and clears any previous order snapshot; the cart is cleared later by `/checkout-return`.
 
 ### `lib/cart.ts`
-Manages the shopping cart stored in an HTTP-only, HMAC-signed cookie. Prevents client-side tampering without requiring a database.
+Manages the shopping cart and the order snapshot stored in HTTP-only, HMAC-signed cookies. Prevents client-side tampering without requiring a database. The order snapshot holds the cart items plus the transaction `referenceNo` and expires after 30 minutes; it is only used to render the purchased items on the result page.
 
 ### `lib/payload.ts`
 Constructs the exact JSON structure required by NICEPAY's registration endpoint, including line items, customer details, and callback URLs.
 
 ### `app/checkout-return/route.ts`
-NICEPAY redirects the shopper here after payment. The route transparently forwards all query parameters (or form-encoded POST body) to `/result` so the result page can verify the transaction.
+NICEPAY redirects the shopper here after payment. When a `referenceNo` is present, the route copies the cart items into the signed `nicepay_shop_order_snapshot` cookie, clears the cart cookie, and redirects to `/result` with all query parameters (or form-encoded POST fields) forwarded so the result page can verify the transaction. If the return has no `referenceNo` or no cart, no snapshot is written.
 
 ### `app/api/webhook/route.ts`
 Receives the asynchronous `POST` notification from NICEPAY confirming payment completion. Extend this handler to update your database or trigger fulfillment.

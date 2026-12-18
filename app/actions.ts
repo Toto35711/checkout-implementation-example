@@ -1,6 +1,6 @@
 "use server";
 
-import { buildSignedCartCookie, CART_COOKIE_NAME, getCartLines, getProductById, readCartFromCookie } from "@/lib/cart";
+import { buildSignedCartCookie, CART_COOKIE_NAME, getCartLines, getProductById, ORDER_SNAPSHOT_COOKIE_NAME, readCartFromCookie } from "@/lib/cart";
 import { registerNicepayTransaction } from "@/lib/gateway";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
@@ -114,8 +114,9 @@ export async function checkoutAction(state: CheckoutActionState): Promise<Checko
     return { error: error instanceof Error ? error.message : previousError ?? "Checkout failed" };
   }
 
-  cookieStore.delete(CART_COOKIE_NAME);
-  revalidatePath("/", "layout");
+  // Keep the cart cookie until the shopper returns from NICEPAY so an abandoned
+  // payment does not empty the cart. Clear any stale snapshot from a previous order.
+  cookieStore.delete(ORDER_SNAPSHOT_COOKIE_NAME);
 
   redirect(checkoutResult.redirectUrl);
 }
