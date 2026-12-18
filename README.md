@@ -54,7 +54,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 ├── app/                            # Next.js App Router
 │   ├── layout.tsx                  # Root layout (providers, cart drawer, header/footer)
 │   ├── globals.css                 # Global Tailwind CSS entry point
-│   ├── page.tsx                    # Product catalog page (/)
+│   ├── page.tsx                    # Product catalog page (/) with demo notice and cart-aware cards
 │   ├── actions.ts                  # Server actions: add/update cart items, initiate checkout
 │   │
 │   ├── checkout-return/
@@ -72,11 +72,14 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 │   │   ├── cart-drawer.tsx         # Slide-over cart panel (bottom sheet on mobile) with checkout
 │   │   ├── cart-drawer-provider.tsx # Client context for cart drawer open/close state
 │   │   └── cart-trigger.tsx        # Button that opens the cart drawer
+│   ├── catalog/
+│   │   ├── demo-store-notice.tsx   # Testing-only disclaimer banner for the catalog page
+│   │   ├── product-card.tsx        # Product card: image, name, price, description, controls
+│   │   └── product-purchase-control.tsx # Add to Cart button / quantity stepper (client component)
 │   ├── global/
 │   │   ├── header.tsx              # Sitewide header with cart item count
 │   │   └── footer.tsx              # Sitewide footer
 │   └── ui/
-│       ├── add-to-cart-form.tsx    # Per-product add-to-cart form (client component)
 │       └── checkout-form.tsx       # Checkout button with error state (client component)
 │
 ├── config/
@@ -92,7 +95,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 │   └── data/
 │       ├── customer.ts             # Hardcoded demo customer used in checkout payload
 │       ├── payment-method.ts       # Payment method status map used in checkout payload
-│       ├── products.ts             # Demo product catalog (name, price, images)
+│       ├── products.ts             # Demo product catalog (name, description, price, images)
 │       └── sellers.ts              # Demo seller/merchant info
 │
 ├── public/                         # Static product images
@@ -119,6 +122,9 @@ Handles all communication with NICEPAY:
 
 ### `components/cart/`
 The cart lives on the main page as a slide-over panel on desktop and a bottom sheet on mobile. The drawer shows line items with quantity controls, the running subtotal, and the checkout button. Its open state is managed by `CartDrawerProvider`, while cart contents are read server-side in `app/layout.tsx` and passed into `CartDrawer`.
+
+### `components/catalog/`
+The catalog UI is composed of `DemoStoreNotice` (the testing-only disclaimer banner), `ProductCard` (product image, name, price, and description), and `ProductPurchaseControl` (a client component that renders an "Add to Cart" button for products not in the cart and a `− / +` quantity stepper for products already in the cart). The catalog page reads cart quantities server-side and passes them to each card.
 
 ### `app/actions.ts`
 Server actions for the cart and checkout flow: adding an item, changing quantities from the drawer, and initiating the NICEPAY checkout redirect.

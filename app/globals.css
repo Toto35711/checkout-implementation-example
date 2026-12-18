@@ -1,11 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f3f4f6;
+  --background: #fafafa;
   --background-elevated: #ffffff;
   --foreground: #111827;
   --muted: #6b7280;
   --line: #d7dce2;
+  --line-soft: #e5e7eb;
+  --action: #111827;
+  --action-hover: #1f2937;
   --brand: #0f5b78;
   --brand-soft: #e7f2f7;
   --success: #0f766e;
