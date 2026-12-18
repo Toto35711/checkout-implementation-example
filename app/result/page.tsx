@@ -124,7 +124,9 @@ export default async function ResultPage({
             <p className="text-sm text-[var(--muted)]">Amount</p>
             <p className="text-lg font-semibold text-[var(--foreground)]">
               {verified.amount > 0
-                ? new Intl.NumberFormat("id-ID", { style: "currency", currency: verified.currency || "IDR" }).format(verified.amount)
+                ? (verified.currency || "IDR") === "IDR"
+                  ? formatIdr(verified.amount)
+                  : new Intl.NumberFormat("id-ID", { style: "currency", currency: verified.currency }).format(verified.amount)
                 : "—"}
             </p>
           </div>
