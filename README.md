@@ -1,12 +1,12 @@
 # NICEPAY Shop
 
-NICEPAY Shop is a demo Next.js storefront that shows how to integrate a web app with NICEPAY's prebuilt hosted checkout page. Browse products, manage a cart, and complete a payment. All without building a custom payment UI.
+NICEPAY Shop is a demo Next.js storefront that shows how to integrate a web app with NICEPAY's prebuilt hosted checkout page. Browse products, manage your cart in the slide-over cart drawer, and complete a payment. All without building a custom payment UI.
 
 ## High-level Flow
 
 ![High-level flow diagram](docs/high-level-flow.png)
 
-1. Shopper adds items to cart (stored in a signed HTTP-only cookie).
+1. Shopper adds items to the cart (stored in a signed HTTP-only cookie). The cart drawer opens on the main page with item quantities, subtotal, and checkout.
 2. On checkout, the server calls NICEPAY's **Registration API** and receives a `paymentURL`.
 3. Shopper is redirected to NICEPAY's hosted checkout page and completes payment there.
 4. NICEPAY redirects the shopper back to `/checkout-return`, which forwards query params to `/result`.
@@ -52,14 +52,10 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 ```text
 .
 ├── app/                            # Next.js App Router
-│   ├── layout.tsx                  # Root layout (fonts, global providers)
+│   ├── layout.tsx                  # Root layout (providers, cart drawer, header/footer)
 │   ├── globals.css                 # Global Tailwind CSS entry point
 │   ├── page.tsx                    # Product catalog page (/)
-│   ├── actions.ts                  # Server action: add item to cart
-│   │
-│   ├── cart/
-│   │   ├── page.tsx                # Cart & checkout summary page (/cart)
-│   │   └── actions.ts              # Server actions: update quantity, initiate checkout
+│   ├── actions.ts                  # Server actions: add/update cart items, initiate checkout
 │   │
 │   ├── checkout-return/
 │   │   └── route.ts                # Route handler: bridges NICEPAY redirect back to /result
@@ -72,6 +68,10 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 │           └── route.ts            # Webhook endpoint: receives async NICEPAY notifications
 │
 ├── components/
+│   ├── cart/
+│   │   ├── cart-drawer.tsx         # Slide-over cart panel (bottom sheet on mobile) with checkout
+│   │   ├── cart-drawer-provider.tsx # Client context for cart drawer open/close state
+│   │   └── cart-trigger.tsx        # Button that opens the cart drawer
 │   ├── global/
 │   │   ├── header.tsx              # Sitewide header with cart item count
 │   │   └── footer.tsx              # Sitewide footer
@@ -84,6 +84,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 │
 ├── lib/
 │   ├── cart.ts                     # Cart read/write helpers (signed cookie, HMAC)
+│   ├── format.ts                   # IDR currency formatting helper
 │   ├── gateway.ts                  # NICEPAY API client (registration + status inquiry)
 │   ├── payload.ts                  # Builds the JSON payload for NICEPAY registration
 │   ├── types.ts                    # Shared TypeScript types and interfaces
@@ -115,6 +116,12 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 Handles all communication with NICEPAY:
 - `registerNicepayTransaction(lines)` — POSTs to `/redirect/v2/registration` and returns the hosted checkout URL.
 - `getTransactionStatus(...)` — POSTs to `/direct/v2/inquiry` to fetch the final transaction state.
+
+### `components/cart/`
+The cart lives on the main page as a slide-over panel on desktop and a bottom sheet on mobile. The drawer shows line items with quantity controls, the running subtotal, and the checkout button. Its open state is managed by `CartDrawerProvider`, while cart contents are read server-side in `app/layout.tsx` and passed into `CartDrawer`.
+
+### `app/actions.ts`
+Server actions for the cart and checkout flow: adding an item, changing quantities from the drawer, and initiating the NICEPAY checkout redirect.
 
 ### `lib/cart.ts`
 Manages the shopping cart stored in an HTTP-only, HMAC-signed cookie. Prevents client-side tampering without requiring a database.

@@ -1,8 +1,8 @@
 "use client";
 
 import { useActionState, useEffect } from "react";
-import { toast } from "sonner";
 import { addToCartAction } from "../../app/actions";
+import { useCartDrawer } from "../cart/cart-drawer-provider";
 
 type AddToCartState = {
   success: boolean;
@@ -29,12 +29,13 @@ export function AddToCartForm({
   formClassName?: string;
 }>) {
   const [state, formAction, pending] = useActionState(submitAddToCart, initialState);
+  const { openCart } = useCartDrawer();
 
   useEffect(() => {
     if (state.success) {
-      toast.success(`${state.productName ?? "Item"} added to cart`);
+      openCart();
     }
-  }, [state.productName, state.success]);
+  }, [openCart, state.success]);
 
   return (
     <form action={formAction} className={formClassName}>

@@ -3,7 +3,7 @@ import Link from "next/link";
 export function Footer() {
   return (
     <footer className="mt-8 border-t border-[var(--line)] bg-white">
-      <div className="mx-auto flex w-full max-w-6xl items-start justify-between gap-12 px-6 py-10">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6 lg:flex-row lg:items-start lg:justify-between lg:gap-12">
         <div className="max-w-xl">
           <p className="text-2xl font-bold tracking-tight">NICE SHOP®</p>
           <p className="mt-3 text-sm leading-6 text-[var(--muted)]">
@@ -24,7 +24,7 @@ export function Footer() {
           </div>
         </div>
 
-        <nav className="flex shrink-0 items-center gap-8 text-sm text-[var(--muted)]">
+        <nav className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-[var(--muted)] sm:gap-8 lg:shrink-0">
           <Link
             href="https://docs.nicepay.co.id/en"
             target="_blank"

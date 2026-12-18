@@ -1,8 +1,8 @@
-import Link from "next/link";
 import Image from "next/image";
 import { AddToCartForm } from "../components/ui/add-to-cart-form";
+import { CartTrigger } from "@/components/cart/cart-trigger";
 import { PRODUCTS } from "@/lib/data/products";
-import { formatIdr } from "@/lib/cart";
+import { formatIdr } from "@/lib/format";
 
 const FEATURED_PRODUCT = PRODUCTS[0];
 const REGULAR_PRODUCTS = PRODUCTS.slice(1);
@@ -35,13 +35,10 @@ export default function CatalogPage() {
               label="Add to cart"
               buttonClassName="w-full cursor-pointer rounded-lg bg-[var(--brand)] px-5 py-3 text-sm font-semibold text-white hover:brightness-95 focus:outline-none focus:ring-2 focus:ring-[var(--brand)] focus:ring-offset-2 focus:ring-offset-white sm:w-auto"
             />
-            <Link
-              href="/cart"
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--line)] bg-white px-5 py-3 text-sm font-semibold text-[var(--foreground)]"
-            >
+            <CartTrigger className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-[var(--line)] bg-white px-5 py-3 text-sm font-semibold text-[var(--foreground)]">
               <span aria-hidden="true">🛒</span>
               <span>View cart</span>
-            </Link>
+            </CartTrigger>
           </div>
         </div>
 

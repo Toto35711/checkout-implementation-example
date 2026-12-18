@@ -94,11 +94,3 @@ export function getCartLines(cart: Cart): CartLine[] {
     })
     .filter((line): line is NonNullable<typeof line> => Boolean(line));
 }
-
-export function formatIdr(amount: number) {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0,
-  }).format(amount);
-}
